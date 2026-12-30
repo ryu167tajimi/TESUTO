@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>AI庁舎点検 Ver.4.80</title>
+<title>AI庁舎点検 Ver.4.81</title>
 <style>
 *{box-sizing:border-box} body{margin:0;background:#f1f5f9;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 header{position:sticky;top:0;z-index:20;background:#0f172a;color:#fff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center}
@@ -98,7 +98,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.08);cur
 #fbAuthGate button{margin-top:10px}#fbAuthGate p{font-size:13px;line-height:1.5}#fbAuthGate .fbError{color:#b91c1c;min-height:22px}
 #fbAuthBar{display:none;position:fixed;right:10px;bottom:10px;z-index:1000;background:#fff;border:1px solid #cbd5e1;padding:6px 9px;border-radius:9px;font-size:12px;box-shadow:0 2px 8px #0002}#fbAuthBar button{width:auto;padding:5px 9px;font-size:12px;margin-left:6px}
 </style></head><body>
-<header><b>🚒 AI庁舎点検</b><span class="ver">Ver.4.80</span></header><button type="button" id="backBtnV456" class="backFloat" aria-label="1つ前に戻る">← 戻る</button><button type="button" id="homeBtn" class="homeFloat" aria-label="最初に戻る">🏠 最初に戻る</button><main>
+<header><b>🚒 AI庁舎点検</b><span class="ver">Ver.4.81</span></header><button type="button" id="backBtnV456" class="backFloat" aria-label="1つ前に戻る">← 戻る</button><button type="button" id="homeBtn" class="homeFloat" aria-label="最初に戻る">🏠 最初に戻る</button><main>
 
 <section id="welcome" class="screen active">
 <div class="card" style="min-height:70vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:14px">
@@ -379,7 +379,7 @@ async function restore1FPhotosV457(){
  const db=await openDB();const tx=db.transaction(["history"],"readwrite"),hs=tx.objectStore("history");
  const all=await reqP(hs.getAll()),exact=new Set(all.map(r=>(r.location||"")+"|"+(r.inspectionDate||"")));let added=0;
  PAST_20261121.filter(x=>x.area==="1F").forEach((x,i)=>{const loc="1F-"+String(x.position).padStart(2,"0"),fp=loc+"|2026-11-21";if(!exact.has(fp)){hs.add({location:loc,blob:b64ToBlob(x.b64,x.mime),inspectionDate:"2026-11-21",inspector:"1階 過去点検記録",capturedAt:"2026-11-21T09:"+String(Math.floor(i/60)).padStart(2,"0")+":"+String(i%60).padStart(2,"0")+"+09:00",source:"11月21日常点検結果状況（写真）(2).xlsx",importedPast:true,importBatch:"past-20261121",sourceImage:x.sourceImage,restoredBy:"v4.57"});exact.add(fp);added++;}});
- await txDone(tx);console.info("Ver.4.80 1階写真復旧",{added,totalExpected:12});
+ await txDone(tx);console.info("Ver.4.81 1階写真復旧",{added,totalExpected:12});
 }
 async function seedPast20261121(){
  const db=await openDB(),tx=db.transaction(["history","inspections"],"readwrite"),hs=tx.objectStore("history"),ins=tx.objectStore("inspections");
@@ -427,7 +427,7 @@ async function seedBaseline20261025(){
  ins.put({id:"2026-10-25",date:"2026-10-25",inspector1:"既存点検記録",inspector2:"",inspectors:"既存点検記録",savedAt:"2026-10-25T10:00:00+09:00",photoCount:47,photos:BASELINE_20261025.map(x=>({area:x.area,position:x.position,inspector:"既存点検記録"})),source:"10月25日常点検結果状況（写真）.xlsx",baseline:true});
  return new Promise((ok,no)=>{tx.oncomplete=()=>ok(added);tx.onerror=()=>no(tx.error)});
 }
-// Ver.4.80: retain all previously stored data; only July 1 is visible as a historical baseline.
+// Ver.4.81: retain all previously stored data; only July 1 is visible as a historical baseline.
 function visiblePhotoV460(x){
   if(!x || !x.location) return false;
   const is1F=String(x.location).startsWith("1F-");
@@ -874,13 +874,14 @@ async function getSavedInspections(){
  if(!db)await openDB();
  return await new Promise((ok,no)=>{const tx=db.transaction("inspections","readonly"),r=tx.objectStore("inspections").getAll();r.onsuccess=()=>ok((r.result||[]).sort((a,b)=>String(b.date).localeCompare(String(a.date))));r.onerror=()=>no(r.error)})
 }
+document.addEventListener('kasahara-cloud-imported',()=>{renderSavedInspections().catch(console.error)});
 async function renderSavedInspections(){
  const box=$("savedInspectionList"),rows=await getSavedInspections();box.innerHTML="";
  if(!rows.length){box.innerHTML='<div class="muted">保存済みの点検記録はありません。</div>';return}
  rows.forEach(r=>{
   const row=document.createElement("div");row.className="savedRec";
   const info=document.createElement("div");info.className="savedRecInfo";
-  info.innerHTML='<b>'+r.date+'</b>　'+(r.status==='draft'?'<span style="color:#b45309">🟠途中</span>':'<span style="color:#15803d">🟢完了</span>')+'<br>'+(r.inspectors||"点検者未記録")+'　写真 '+(r.photoCount||0)+'枚'+(r.savedAt?'<br><small>最終保存 '+new Date(r.savedAt).toLocaleString('ja-JP')+'</small>':'');
+  info.innerHTML='<b>'+r.date+'</b>　'+(r.status==='draft'?'<span style="color:#b45309">🟠途中</span>':'<span style="color:#15803d">🟢完了</span>')+'<br>'+(r.inspectors||"点検者未記録")+'　写真 '+(r.photoCount||0)+'枚'+(r.cloudOnly?'（画像はこの端末にありません）':'')+(r.savedAt?'<br><small>最終保存 '+new Date(r.savedAt).toLocaleString('ja-JP')+'</small>':'');
   const del=document.createElement("button");del.type="button";del.className="deleteRec";del.textContent="削除";
   del.onclick=async()=>{if(!confirm(r.date+" の点検記録を削除しますか？\\n※写真履歴は削除しません。"))return;await deleteInspectionRecord(r.id);await renderSavedInspections();if(window.currentInspectionDate===r.date)$("inspectionSaveStatus").textContent="未保存";alert("点検記録を削除しました。")};
   row.append(info,del);box.appendChild(row)
@@ -961,7 +962,7 @@ document.addEventListener("click",async function(e){
 
 
 
-// Ver.4.80 GitHub browser upload compatible: 7 monthly files, each below 25 MB.
+// Ver.4.81 GitHub browser upload compatible: 7 monthly files, each below 25 MB.
 const ARCHIVE_KEYS_V473=['0701','0724','0808','0909','1008','1025','1121'];
 let archivePackPromiseV473=null;
 async function loadArchivePackV473(){
@@ -1158,7 +1159,7 @@ async function initializeStorageWithRetry(){
 }
 initializeStorageWithRetry();
 })();
-// Ver.4.80 fallback navigation: remains active even if optional feature initialization fails.
+// Ver.4.81 fallback navigation: remains active even if optional feature initialization fails.
 document.addEventListener("click",function(e){
  const w=e.target.closest&&e.target.closest("#welcomeStartBtn");if(w){e.preventDefault();if(typeof openSetup447==="function")openSetup447();return}
  const st=e.target.closest&&e.target.closest("#startBtn");if(st){e.preventDefault();if(typeof openAreas447==="function")openAreas447();return}
@@ -1322,7 +1323,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  </div>
 </div>
 <script>let deferredInstallPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});document.addEventListener("click",async e=>{if(e.target&&e.target.id==="installAppBtn"){if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null}else{document.getElementById("installHelp").innerHTML="iPhone：Safariの共有 →『ホーム画面に追加』<br>Android：Chromeのメニュー →『アプリをインストール』"}}});if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));</script><script>
-// Ver.4.80 emergency-safe navigation: completely independent from IndexedDB and app initialization.
+// Ver.4.81 emergency-safe navigation: completely independent from IndexedDB and app initialization.
 (function(){
  function safeShow449(id,fromBack){
   var cur=document.querySelector('.screen.active')?.id||'welcome';if(!fromBack&&cur!==id){window.__kasaharaNavStack=window.__kasaharaNavStack||[];window.__kasaharaNavStack.push({screen:cur,area:'',pos:0,cameFromRepairPriority:false})}
@@ -1396,9 +1397,26 @@ try{
  function authorized(){return auth.currentUser?.uid===allowedUid}
  function cleanRecord(r){return {id:String(r.id||r.date),date:String(r.date||''),inspector1:String(r.inspector1||''),inspector2:String(r.inspector2||''),inspectors:String(r.inspectors||''),status:r.status==='draft'?'draft':'complete',savedAt:String(r.savedAt||''),photoCount:Number(r.photoCount)||0,photos:Array.isArray(r.photos)?r.photos.map(p=>({area:String(p.area||''),position:Number(p.position)||0,capturedAt:String(p.capturedAt||'')})):[]}}
  async function localRecords(){const database=await new Promise((resolve,reject)=>{const q=indexedDB.open('KasaharaFacilityInspectionHistory',3);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});return await new Promise((resolve,reject)=>{const tx=database.transaction('inspections','readonly'),q=tx.objectStore('inspections').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error);tx.oncomplete=()=>database.close()})}
+ async function importRemoteRecords(rows){
+  const database=await new Promise((resolve,reject)=>{const q=indexedDB.open('KasaharaFacilityInspectionHistory',3);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
+  let imported=0,skipped=0;
+  try{
+   for(const remote of rows){
+    const r=cleanRecord(remote);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date)){skipped++;continue}
+    const existing=await new Promise((resolve,reject)=>{const tx=database.transaction('inspections','readonly'),q=tx.objectStore('inspections').get(r.id);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
+    // Never overwrite a device's original records, including photos or unsynced changes.
+    if(existing){skipped++;continue}
+    r.cloudOnly=true;r.photos=[];r.cloudPhotoCount=r.photoCount;
+    await new Promise((resolve,reject)=>{const tx=database.transaction('inspections','readwrite');tx.objectStore('inspections').add(r);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+    imported++;
+   }
+  }finally{database.close()}
+  return {imported,skipped};
+ }
  async function uploadRecord(r){if(!authorized())throw Error('共通アカウントでログインしてください');const clean=cleanRecord(r);if(!/^\d{4}-\d{2}-\d{2}$/.test(clean.date))return false;const ref=doc(shared,clean.date),old=await getDoc(ref);if(old.exists()&&String(old.data().savedAt||'')>=clean.savedAt)return false;await setDoc(ref,clean);return true}
  const cloudPanel=document.createElement('section');cloudPanel.id='fbCloudPanel';cloudPanel.style.cssText='display:none;position:fixed;top:72px;right:12px;z-index:2147483645;background:white;color:#111827;border:2px solid #0f766e;border-radius:12px;padding:15px;max-width:min(440px,94vw);max-height:65vh;overflow:auto;box-shadow:0 8px 32px #0004;font-size:14px';document.body.appendChild(cloudPanel);
- async function syncRecords(){if(!authorized()){syncStatus.textContent='ログインが必要です';return}syncBtn.disabled=true;syncStatus.textContent='同期中…';try{const local=await localRecords();let sent=0;for(const r of local){if(await uploadRecord(r))sent++}const remote=await getDocs(shared);const rows=remote.docs.map(x=>x.data()).sort((a,b)=>String(b.date).localeCompare(String(a.date)));const heading=document.createElement('div');heading.textContent='☁ 共有された点検記録（写真本体は共有されません）';heading.style.fontWeight='bold';const close=document.createElement('button');close.textContent='閉じる';close.onclick=()=>cloudPanel.style.display='none';cloudPanel.replaceChildren(heading,close);for(const r of rows){const item=document.createElement('div');item.style.cssText='padding:8px 0;border-bottom:1px solid #ddd';item.textContent=(r.date||'日付不明')+'｜'+(r.inspectors||'点検者未記録')+'｜'+(r.status==='draft'?'途中':'完了')+'｜写真記録 '+(r.photoCount||0)+'枚（画像未共有）';cloudPanel.appendChild(item)}if(!rows.length){const e=document.createElement('p');e.textContent='共有済みの点検記録はまだありません。';cloudPanel.appendChild(e)}cloudPanel.style.display='block';syncStatus.textContent='同期完了：共有 '+rows.length+'件／今回送信 '+sent+'件'}catch(e){syncStatus.textContent='同期失敗：'+(e.code||e.message||'不明');console.error('Firestore sync',e)}finally{syncBtn.disabled=false}}
+ async function syncRecords(){if(!authorized()){syncStatus.textContent='ログインが必要です';return}syncBtn.disabled=true;syncStatus.textContent='同期中…';try{const local=await localRecords();let sent=0;for(const r of local){if(r.cloudOnly)continue;if(await uploadRecord(r))sent++}const remote=await getDocs(shared);const rows=remote.docs.map(x=>x.data()).sort((a,b)=>String(b.date).localeCompare(String(a.date)));const importResult=await importRemoteRecords(rows);const heading=document.createElement('div');heading.textContent='☁ 共有された点検記録（写真本体は共有されません）';heading.style.fontWeight='bold';const close=document.createElement('button');close.textContent='閉じる';close.onclick=()=>cloudPanel.style.display='none';cloudPanel.replaceChildren(heading,close);for(const r of rows){const item=document.createElement('div');item.style.cssText='padding:8px 0;border-bottom:1px solid #ddd';item.textContent=(r.date||'日付不明')+'｜'+(r.inspectors||'点検者未記録')+'｜'+(r.status==='draft'?'途中':'完了')+'｜写真記録 '+(r.photoCount||0)+'枚（画像未共有）';cloudPanel.appendChild(item)}if(!rows.length){const e=document.createElement('p');e.textContent='共有済みの点検記録はまだありません。';cloudPanel.appendChild(e)}cloudPanel.style.display='block';syncStatus.textContent='同期完了：共有 '+rows.length+'件／今回送信 '+sent+'件／端末へ追加 '+importResult.imported+'件';try{document.dispatchEvent(new Event('kasahara-cloud-imported'))}catch(_){}}catch(e){syncStatus.textContent='同期失敗：'+(e.code||e.message||'不明');console.error('Firestore sync',e)}finally{syncBtn.disabled=false}}
  syncBtn.addEventListener('click',syncRecords);
  window.addEventListener('kasahara-inspection-saved',async e=>{if(!authorized())return;try{await uploadRecord(e.detail.record);syncStatus.textContent='☁ 点検記録を共有しました（写真除く）'}catch(ex){syncStatus.textContent='⚠ クラウド保存失敗。端末内には保存済み';console.error(ex)}});
 
