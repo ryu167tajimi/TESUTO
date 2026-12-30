@@ -1,0 +1,5 @@
+AI庁舎点検 Ver.4.80 差分更新
+
+Ver.4.79が公開済みのテスト用GitHubリポジトリに、index.htmlだけを上書きしてください。
+既存の写真JSON・画像・manifest・service-worker.jsなどは削除しないでください。
+本番公開前にテスト用データでFirestore同期動作を確認してください。

@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>AI庁舎点検 Ver.4.79</title>
+<title>AI庁舎点検 Ver.4.80</title>
 <style>
 *{box-sizing:border-box} body{margin:0;background:#f1f5f9;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 header{position:sticky;top:0;z-index:20;background:#0f172a;color:#fff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center}
@@ -98,7 +98,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.08);cur
 #fbAuthGate button{margin-top:10px}#fbAuthGate p{font-size:13px;line-height:1.5}#fbAuthGate .fbError{color:#b91c1c;min-height:22px}
 #fbAuthBar{display:none;position:fixed;right:10px;bottom:10px;z-index:1000;background:#fff;border:1px solid #cbd5e1;padding:6px 9px;border-radius:9px;font-size:12px;box-shadow:0 2px 8px #0002}#fbAuthBar button{width:auto;padding:5px 9px;font-size:12px;margin-left:6px}
 </style></head><body>
-<header><b>🚒 AI庁舎点検</b><span class="ver">Ver.4.79</span></header><button type="button" id="backBtnV456" class="backFloat" aria-label="1つ前に戻る">← 戻る</button><button type="button" id="homeBtn" class="homeFloat" aria-label="最初に戻る">🏠 最初に戻る</button><main>
+<header><b>🚒 AI庁舎点検</b><span class="ver">Ver.4.80</span></header><button type="button" id="backBtnV456" class="backFloat" aria-label="1つ前に戻る">← 戻る</button><button type="button" id="homeBtn" class="homeFloat" aria-label="最初に戻る">🏠 最初に戻る</button><main>
 
 <section id="welcome" class="screen active">
 <div class="card" style="min-height:70vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:14px">
@@ -379,7 +379,7 @@ async function restore1FPhotosV457(){
  const db=await openDB();const tx=db.transaction(["history"],"readwrite"),hs=tx.objectStore("history");
  const all=await reqP(hs.getAll()),exact=new Set(all.map(r=>(r.location||"")+"|"+(r.inspectionDate||"")));let added=0;
  PAST_20261121.filter(x=>x.area==="1F").forEach((x,i)=>{const loc="1F-"+String(x.position).padStart(2,"0"),fp=loc+"|2026-11-21";if(!exact.has(fp)){hs.add({location:loc,blob:b64ToBlob(x.b64,x.mime),inspectionDate:"2026-11-21",inspector:"1階 過去点検記録",capturedAt:"2026-11-21T09:"+String(Math.floor(i/60)).padStart(2,"0")+":"+String(i%60).padStart(2,"0")+"+09:00",source:"11月21日常点検結果状況（写真）(2).xlsx",importedPast:true,importBatch:"past-20261121",sourceImage:x.sourceImage,restoredBy:"v4.57"});exact.add(fp);added++;}});
- await txDone(tx);console.info("Ver.4.79 1階写真復旧",{added,totalExpected:12});
+ await txDone(tx);console.info("Ver.4.80 1階写真復旧",{added,totalExpected:12});
 }
 async function seedPast20261121(){
  const db=await openDB(),tx=db.transaction(["history","inspections"],"readwrite"),hs=tx.objectStore("history"),ins=tx.objectStore("inspections");
@@ -427,7 +427,7 @@ async function seedBaseline20261025(){
  ins.put({id:"2026-10-25",date:"2026-10-25",inspector1:"既存点検記録",inspector2:"",inspectors:"既存点検記録",savedAt:"2026-10-25T10:00:00+09:00",photoCount:47,photos:BASELINE_20261025.map(x=>({area:x.area,position:x.position,inspector:"既存点検記録"})),source:"10月25日常点検結果状況（写真）.xlsx",baseline:true});
  return new Promise((ok,no)=>{tx.oncomplete=()=>ok(added);tx.onerror=()=>no(tx.error)});
 }
-// Ver.4.79: retain all previously stored data; only July 1 is visible as a historical baseline.
+// Ver.4.80: retain all previously stored data; only July 1 is visible as a historical baseline.
 function visiblePhotoV460(x){
   if(!x || !x.location) return false;
   const is1F=String(x.location).startsWith("1F-");
@@ -897,6 +897,7 @@ async function saveInspectionRecord(status="complete"){
  const rec={id:window.currentInspectionDate,date:window.currentInspectionDate,inspector1:n1,inspector2:n2,inspectors:n2?n1+"・"+n2:n1,savedAt:new Date().toISOString(),photoCount:photos.length,photos,status};
  try{
   await new Promise((ok,no)=>{const tx=db.transaction("inspections","readwrite");tx.objectStore("inspections").put(rec);tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error)});
+  window.dispatchEvent(new CustomEvent("kasahara-inspection-saved",{detail:{record:rec}}));
   if(status==="draft"){
    $("inspectionSaveStatus").textContent="🟠 途中保存済み："+rec.date+"　写真 "+rec.photoCount+"枚";
    alert("途中保存しました。\n写真："+rec.photoCount+"枚\n後から同じ点検日で再開できます。");
@@ -960,7 +961,7 @@ document.addEventListener("click",async function(e){
 
 
 
-// Ver.4.79 GitHub browser upload compatible: 7 monthly files, each below 25 MB.
+// Ver.4.80 GitHub browser upload compatible: 7 monthly files, each below 25 MB.
 const ARCHIVE_KEYS_V473=['0701','0724','0808','0909','1008','1025','1121'];
 let archivePackPromiseV473=null;
 async function loadArchivePackV473(){
@@ -1157,7 +1158,7 @@ async function initializeStorageWithRetry(){
 }
 initializeStorageWithRetry();
 })();
-// Ver.4.79 fallback navigation: remains active even if optional feature initialization fails.
+// Ver.4.80 fallback navigation: remains active even if optional feature initialization fails.
 document.addEventListener("click",function(e){
  const w=e.target.closest&&e.target.closest("#welcomeStartBtn");if(w){e.preventDefault();if(typeof openSetup447==="function")openSetup447();return}
  const st=e.target.closest&&e.target.closest("#startBtn");if(st){e.preventDefault();if(typeof openAreas447==="function")openAreas447();return}
@@ -1321,7 +1322,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  </div>
 </div>
 <script>let deferredInstallPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});document.addEventListener("click",async e=>{if(e.target&&e.target.id==="installAppBtn"){if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null}else{document.getElementById("installHelp").innerHTML="iPhone：Safariの共有 →『ホーム画面に追加』<br>Android：Chromeのメニュー →『アプリをインストール』"}}});if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));</script><script>
-// Ver.4.79 emergency-safe navigation: completely independent from IndexedDB and app initialization.
+// Ver.4.80 emergency-safe navigation: completely independent from IndexedDB and app initialization.
 (function(){
  function safeShow449(id,fromBack){
   var cur=document.querySelector('.screen.active')?.id||'welcome';if(!fromBack&&cur!==id){window.__kasaharaNavStack=window.__kasaharaNavStack||[];window.__kasaharaNavStack.push({screen:cur,area:'',pos:0,cameFromRepairPriority:false})}
@@ -1375,20 +1376,33 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 </script>
 <div id="fbAuthGate" role="dialog" aria-modal="true" aria-labelledby="fbAuthTitle">
 <div class="fbPanel"><h2 id="fbAuthTitle">AI庁舎点検｜職員ログイン</h2>
-<p>Firebase認証テスト版です。登録済みアカウントでログインしてください。新規登録はこの画面からできません。</p>
+<p>Firebase認証・点検記録共有テスト版です。登録済みアカウントでログインしてください。新規登録はこの画面からできません。</p>
 <form id="fbLoginForm"><label>メールアドレス<input id="fbEmail" type="email" autocomplete="username" required></label>
 <label>パスワード<input id="fbPassword" type="password" autocomplete="current-password" required></label>
 <button class="primary" type="submit" id="fbLoginBtn">ログイン</button></form>
 <p id="fbLoginError" class="fbError" role="alert"></p>
-<p>※現段階では端末内のデータ保存方式は変更していません。Firestoreへの点検記録・写真の同期は未実装です。</p></div></div>
-<div id="fbAuthBar"><span id="fbUserLabel"></span><button type="button" id="fbLogout">ログアウト</button></div><script type="module">
+<p>※写真は端末内に保存され、クラウドには送信されません。点検記録の概要のみ共有します。</p></div></div>
+<div id="fbAuthBar"><span id="fbUserLabel"></span><button type="button" id="fbSyncBtn">☁ 点検記録を同期</button><span id="fbSyncStatus" role="status" style="font-size:12px"></span><button type="button" id="fbLogout">ログアウト</button></div><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {getFirestore,collection,doc,getDocs,getDoc,setDoc} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 const firebaseConfig={apiKey:'AIzaSyCSUtzygruTbrVq8mIGTFbFUB5Wm7Zq0B8',authDomain:'ai-building-inspection3.firebaseapp.com',projectId:'ai-building-inspection3',storageBucket:'ai-building-inspection3.firebasestorage.app',messagingSenderId:'756689568186',appId:'1:756689568186:web:484f678637be99abdb5d83'};
 const gate=document.getElementById('fbAuthGate'),bar=document.getElementById('fbAuthBar'),err=document.getElementById('fbLoginError'),btn=document.getElementById('fbLoginBtn');
 try{
  const app=initializeApp(firebaseConfig);const auth=getAuth(app);
- onAuthStateChanged(auth,user=>{gate.hidden=!!user;bar.style.display=user?'block':'none';document.getElementById('fbUserLabel').textContent=user?.email||'';if(!user)document.getElementById('fbPassword').value='';},e=>{err.textContent='認証状態の確認に失敗しました: '+e.code});
+ const firestore=getFirestore(app), shared=collection(firestore,'inspections','shared','records');
+ const syncBtn=document.getElementById('fbSyncBtn'),syncStatus=document.getElementById('fbSyncStatus');
+ const allowedUid='QgDwAQDycveVBUJ7zSWhagsRqCU2';
+ function authorized(){return auth.currentUser?.uid===allowedUid}
+ function cleanRecord(r){return {id:String(r.id||r.date),date:String(r.date||''),inspector1:String(r.inspector1||''),inspector2:String(r.inspector2||''),inspectors:String(r.inspectors||''),status:r.status==='draft'?'draft':'complete',savedAt:String(r.savedAt||''),photoCount:Number(r.photoCount)||0,photos:Array.isArray(r.photos)?r.photos.map(p=>({area:String(p.area||''),position:Number(p.position)||0,capturedAt:String(p.capturedAt||'')})):[]}}
+ async function localRecords(){const database=await new Promise((resolve,reject)=>{const q=indexedDB.open('KasaharaFacilityInspectionHistory',3);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});return await new Promise((resolve,reject)=>{const tx=database.transaction('inspections','readonly'),q=tx.objectStore('inspections').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error);tx.oncomplete=()=>database.close()})}
+ async function uploadRecord(r){if(!authorized())throw Error('共通アカウントでログインしてください');const clean=cleanRecord(r);if(!/^\d{4}-\d{2}-\d{2}$/.test(clean.date))return false;const ref=doc(shared,clean.date),old=await getDoc(ref);if(old.exists()&&String(old.data().savedAt||'')>=clean.savedAt)return false;await setDoc(ref,clean);return true}
+ const cloudPanel=document.createElement('section');cloudPanel.id='fbCloudPanel';cloudPanel.style.cssText='display:none;position:fixed;top:72px;right:12px;z-index:2147483645;background:white;color:#111827;border:2px solid #0f766e;border-radius:12px;padding:15px;max-width:min(440px,94vw);max-height:65vh;overflow:auto;box-shadow:0 8px 32px #0004;font-size:14px';document.body.appendChild(cloudPanel);
+ async function syncRecords(){if(!authorized()){syncStatus.textContent='ログインが必要です';return}syncBtn.disabled=true;syncStatus.textContent='同期中…';try{const local=await localRecords();let sent=0;for(const r of local){if(await uploadRecord(r))sent++}const remote=await getDocs(shared);const rows=remote.docs.map(x=>x.data()).sort((a,b)=>String(b.date).localeCompare(String(a.date)));const heading=document.createElement('div');heading.textContent='☁ 共有された点検記録（写真本体は共有されません）';heading.style.fontWeight='bold';const close=document.createElement('button');close.textContent='閉じる';close.onclick=()=>cloudPanel.style.display='none';cloudPanel.replaceChildren(heading,close);for(const r of rows){const item=document.createElement('div');item.style.cssText='padding:8px 0;border-bottom:1px solid #ddd';item.textContent=(r.date||'日付不明')+'｜'+(r.inspectors||'点検者未記録')+'｜'+(r.status==='draft'?'途中':'完了')+'｜写真記録 '+(r.photoCount||0)+'枚（画像未共有）';cloudPanel.appendChild(item)}if(!rows.length){const e=document.createElement('p');e.textContent='共有済みの点検記録はまだありません。';cloudPanel.appendChild(e)}cloudPanel.style.display='block';syncStatus.textContent='同期完了：共有 '+rows.length+'件／今回送信 '+sent+'件'}catch(e){syncStatus.textContent='同期失敗：'+(e.code||e.message||'不明');console.error('Firestore sync',e)}finally{syncBtn.disabled=false}}
+ syncBtn.addEventListener('click',syncRecords);
+ window.addEventListener('kasahara-inspection-saved',async e=>{if(!authorized())return;try{await uploadRecord(e.detail.record);syncStatus.textContent='☁ 点検記録を共有しました（写真除く）'}catch(ex){syncStatus.textContent='⚠ クラウド保存失敗。端末内には保存済み';console.error(ex)}});
+
+ onAuthStateChanged(auth,user=>{gate.hidden=!!user;bar.style.display=user?'block':'none';document.getElementById('fbUserLabel').textContent=user?.email||'';if(!user){document.getElementById('fbPassword').value='';cloudPanel.style.display='none';syncStatus.textContent='';}},e=>{err.textContent='認証状態の確認に失敗しました: '+e.code});
  document.getElementById('fbLoginForm').addEventListener('submit',async e=>{e.preventDefault();btn.disabled=true;err.textContent='';try{await signInWithEmailAndPassword(auth,document.getElementById('fbEmail').value.trim(),document.getElementById('fbPassword').value)}catch(ex){err.textContent=ex.code==='auth/invalid-credential'?'メールアドレスまたはパスワードを確認してください。':('ログインできません: '+ex.code)}finally{btn.disabled=false}});
  document.getElementById('fbLogout').addEventListener('click',()=>signOut(auth));
 }catch(ex){err.textContent='Firebaseの初期化に失敗しました。ネットワークと設定をご確認ください。';}
