@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>AI庁舎点検 Ver.4.79</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f1f5f9;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:20;background:#0f172a;color:#fff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center}
+.ver{background:#334155;padding:6px 10px;border-radius:20px;font-size:13px} main{max-width:780px;margin:auto;padding:15px}
+.screen{display:none}.screen.active{display:block}.card,.area{background:#fff;border-radius:15px;padding:15px;box-shadow:0 3px 12px #0001}
+h1{font-size:27px;margin:5px 0 12px} h2{margin:4px 0 12px}.muted{color:#64748b}.notice{background:#eff6ff;border-radius:12px;padding:12px;margin:12px 0}
+button{width:100%;border:0;border-radius:13px;padding:14px;font-size:16px;font-weight:800;cursor:pointer}
+.primary{background:#2563eb;color:#fff}.green{background:#16a34a;color:#fff}.shot{background:#dc2626;color:#fff;font-size:21px;padding:18px;margin-top:10px;box-shadow:0 4px 12px #0003}.secondary{background:#e2e8f0;margin-top:8px}.danger{background:#fee2e2;color:#991b1b;margin-top:8px}
+.grid{display:grid;gap:10px}.area{text-align:left}.area small{color:#64748b}.positions{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.pos{position:relative;background:#fff;padding:0;overflow:hidden;min-height:135px}.pos img{width:100%;height:105px;object-fit:cover;display:block}
+.empty{height:105px;display:grid;place-items:center;background:#e2e8f0;color:#64748b;font-size:13px}.label{padding:8px;text-align:left}.saved{color:#15803d;font-size:12px}
+.cam{position:relative;width:100%;aspect-ratio:3/4;background:#111827;border-radius:17px;overflow:hidden;margin:10px 0}
+.cam video,.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cam img{z-index:2;opacity:.42;pointer-events:none}
+.status{background:#eff6ff;color:#1e3a8a;padding:10px;border-radius:10px;margin:9px 0;font-weight:700} input[type=range]{width:100%}
+#review{display:none}.reviewImg{width:100%;max-height:60vh;object-fit:contain;background:#111827;border-radius:15px}
+@media(min-width:650px){.positions{grid-template-columns:repeat(4,1fr)}}
+
+.mapPanel{background:#fff;border-radius:15px;padding:14px;box-shadow:0 3px 12px #0001;margin-bottom:12px}
+.mapHead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.mapProgress{font-weight:800;color:#1e3a8a}.mapTrack{height:9px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.mapFill{height:100%;background:#2563eb;width:0}
+.simpleMap{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:9px;padding:14px;border:2px solid #94a3b8;border-radius:16px;background:#f8fafc}
+.mapPoint{aspect-ratio:1/1;border:2px solid #64748b;border-radius:50%;background:#fff;color:#0f172a;padding:0;min-width:0;font-size:14px}
+.mapPoint.hasPhoto{background:#16a34a;color:#fff;border-color:#15803d}
+.mapPoint .mpnum{font-weight:900}.mapLegend{font-size:12px;color:#64748b;margin-top:9px}
+.viewToggle{display:flex;gap:7px;margin-bottom:10px}.viewToggle button{padding:10px;font-size:14px}
+input,select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:11px;font-size:16px;background:#fff}
+.inspectorGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.inspectorGrid{grid-template-columns:1fr}}
+
+.floorPlan{position:relative;width:100%;aspect-ratio:1.3/1;background:#f8fafc;border:2px solid #334155;border-radius:12px;overflow:hidden;min-height:310px}
+.planRoom{position:absolute;border:1.5px solid #64748b;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#334155;padding:2px;box-sizing:border-box}
+.planPoint{position:absolute;width:34px;height:34px;border-radius:50%;border:2px solid #334155;background:#fff;color:#0f172a;font-weight:900;padding:0;margin:0;transform:translate(-50%,-50%);z-index:5;box-shadow:0 1px 4px #0002}
+.planPoint.hasPhoto{background:#16a34a;color:#fff;border-color:#166534}
+.planPoint:active{transform:translate(-50%,-50%) scale(.94)}
+
+html,body{touch-action:manipulation}
+.cam,#video,#overlay{touch-action:none}
+.shutterBar{position:sticky;bottom:8px;z-index:50;background:rgba(255,255,255,.97);padding:9px;border-radius:15px;box-shadow:0 -2px 14px #0002;margin:8px 0}
+.shutterBar .shot{margin:0;min-height:64px;font-size:21px}
+.inspectionSaveBox{margin-top:16px;padding:14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px}
+.saveStatus{font-size:13px;color:#475569;margin-top:7px}
+
+.savedRec{border-top:1px solid #cbd5e1;padding:10px 0;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.savedRecInfo{min-width:0;font-size:14px}.savedRecInfo b{font-size:16px}
+.deleteRec{width:auto!important;margin:0!important;padding:9px 12px!important;background:#dc2626!important;color:#fff!important;border:none!important;border-radius:10px!important;white-space:nowrap}
+
+button{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.08);cursor:pointer}
+#saveDraftBtn,#saveInspectionBtn,#manageInspectionBtn{position:relative;z-index:20;pointer-events:auto}
+
+.zoomControls{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 0 10px}
+.zoomBtn{min-width:58px!important;height:48px!important;margin:0!important;padding:0!important;border-radius:24px!important;font-size:28px!important;font-weight:900!important;background:#e2e8f0!important;color:#0f172a!important;border:1px solid #94a3b8!important}
+.zoomValue{min-width:60px;text-align:center;font-size:20px}
+.cam{overflow:hidden}#video{transform-origin:center center}
+
+.assessBox{margin-top:14px;padding:14px;border:1px solid #cbd5e1;border-radius:14px;background:#fff}
+.assessGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.assessGrid label{font-size:12px;font-weight:800}
+.assessGrid select,.assessGrid input{width:100%;margin-top:4px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+.evalTable{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.evalTable th,.evalTable td{border:1px solid #dbe3ec;padding:8px;text-align:left}.evalTable th{background:#f1f5f9;width:43%}
+.lv1,.lv2{color:#15803d}.lv3{color:#a16207}.lv4{color:#c2410c}.lv5{color:#b91c1c;font-weight:900}
+.costBig{font-size:24px;font-weight:900;color:#0f172a}.warningCost{font-size:11px;color:#64748b;line-height:1.5}
+.comparePhotos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.comparePhotos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#e2e8f0}
+@media(max-width:420px){.assessGrid{grid-template-columns:1fr}.comparePhotos{gap:5px}}
+.backFloat{position:fixed;left:14px;top:64px;z-index:9999;width:auto;min-width:92px;margin:0;padding:11px 14px;border:0;border-radius:999px;background:#0f172a;color:#fff;font-weight:900;box-shadow:0 4px 14px #0004;display:none}.backFloat.show{display:block}.backFloat:active{transform:scale(.97)}
+.homeFloat{position:fixed;right:14px;top:64px;z-index:9999;width:auto;min-width:116px;margin:0;padding:11px 14px;border:0;border-radius:999px;background:#0f172a;color:#fff;font-weight:900;box-shadow:0 4px 14px #0004;display:none}.homeFloat.show{display:block}.homeFloat:active{transform:scale(.97)}
+</style><style>
+#diagnosisContent .comparePhotos{margin-bottom:12px}
+#diagnosisContent .card{margin-top:10px}
+</style>
+<style>
+.diag411Hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.diag411Hero>div{background:#eef4ff;border-radius:12px;padding:10px;text-align:center}
+.diag411Hero span{display:block;font-size:12px;color:#65758b}.diag411Hero b{font-size:18px}
+.diag411Compare img{width:100%;max-height:260px;object-fit:contain;background:#eef1f5;border-radius:10px}
+.change411{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.change411 button{min-height:52px;border:2px solid #d9e1eb;background:white;border-radius:12px;font-weight:800}
+.change411 button.selected{border-color:#2563eb;background:#eaf2ff}
+.diag411Big{font-size:24px;font-weight:900;text-align:center;padding:10px}
+#diagnosisV411 textarea{width:100%;box-sizing:border-box;border:1px solid #ccd5df;border-radius:10px;padding:10px;font-size:16px}
+#diagnosisV411 select{width:100%;margin-top:5px}
+#diagnosisV411 label{display:block;margin:12px 0}
+</style>
+<style>
+.zoomControls{grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr)!important}
+.zoomBtn{white-space:nowrap;font-size:14px!important;padding-left:8px!important;padding-right:8px!important}
+@media(max-width:420px){.zoomBtn{font-size:12px!important}.zoomControls{gap:5px!important}}
+
+.priorityHero{background:linear-gradient(135deg,#7f1d1d,#dc2626);color:#fff;border-radius:16px;padding:15px;margin:10px 0}.priorityList{display:grid;gap:10px}.priorityItem{background:#fff;border-radius:14px;padding:13px;border-left:7px solid #94a3b8;box-shadow:0 2px 9px #0001}.priorityItem.A{border-left-color:#dc2626}.priorityItem.B{border-left-color:#f97316}.priorityItem.C{border-left-color:#eab308}.priorityItem.D{border-left-color:#22c55e}.rankNo{font-size:22px;font-weight:900}.rankReason{font-size:13px;color:#475569;line-height:1.55}.rankMeta{font-weight:800;margin:4px 0}.priorityEmpty{background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:18px;text-align:center;color:#64748b}.priorityTableWrap{overflow:auto;background:#fff;border-radius:14px;box-shadow:0 2px 9px #0001;margin:10px 0}.priorityTable{width:100%;border-collapse:collapse;min-width:850px;font-size:13px}.priorityTable th{background:#0f172a;color:#fff;padding:9px 7px;position:sticky;top:0}.priorityTable td{padding:9px 7px;border-bottom:1px solid #e2e8f0;vertical-align:top}.priorityTable tr.A td:first-child{border-left:6px solid #dc2626}.priorityTable tr.B td:first-child{border-left:6px solid #f97316}.priorityTable tr.C td:first-child{border-left:6px solid #eab308}.priorityTable tr.D td:first-child{border-left:6px solid #22c55e}.summaryGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.sumCard{background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 2px 8px #0001}.sumCard b{font-size:22px}.aiPlanBox{background:#f5f3ff;border:2px solid #7c3aed;border-radius:14px;padding:12px;margin:14px 0}.aiPlanBox textarea{width:100%;min-height:260px;font-size:12px;line-height:1.45}.detailToggle{width:100%;text-align:left;background:#fff;border:0;padding:0;color:inherit}.priorityJumpBtn{margin-top:10px;background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:800}.priorityLocBtn{background:none;border:0;padding:0;margin:0;width:auto;color:#1d4ed8;text-decoration:underline;font:inherit;font-weight:800;cursor:pointer}.priorityReturn{display:none;background:#eff6ff!important;color:#1d4ed8!important;border:2px solid #60a5fa!important}
+</style><link rel="manifest" href="manifest.webmanifest?v=478"><meta name="theme-color" content="#0b3a66"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AI庁舎点検"><link rel="apple-touch-icon" href="icon-v478-192.png"><style>.recentCompare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.recentCompare img{width:100%;height:220px;object-fit:contain;background:#eef2f6;border-radius:9px}.recentPhoto{border:1px solid #dbe4ee;border-radius:12px;padding:8px;background:#f8fafc}.recentDate{text-align:center;font-weight:900;margin-bottom:6px}@media(max-width:520px){.recentCompare img{height:175px}}</style><style>
+#fbAuthGate{position:fixed;inset:0;z-index:99999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;color:#0f172a}
+#fbAuthGate[hidden]{display:none!important}#fbAuthGate .fbPanel{background:white;border-radius:18px;padding:24px;width:min(100%,420px);box-shadow:0 15px 50px #0006}
+#fbAuthGate input{display:block;width:100%;font-size:16px;padding:13px;margin:10px 0;border:1px solid #94a3b8;border-radius:9px}
+#fbAuthGate button{margin-top:10px}#fbAuthGate p{font-size:13px;line-height:1.5}#fbAuthGate .fbError{color:#b91c1c;min-height:22px}
+#fbAuthBar{display:none;position:fixed;right:10px;bottom:10px;z-index:1000;background:#fff;border:1px solid #cbd5e1;padding:6px 9px;border-radius:9px;font-size:12px;box-shadow:0 2px 8px #0002}#fbAuthBar button{width:auto;padding:5px 9px;font-size:12px;margin-left:6px}
+</style></head><body>
+<header><b>🚒 AI庁舎点検</b><span class="ver">Ver.4.79</span></header><button type="button" id="backBtnV456" class="backFloat" aria-label="1つ前に戻る">← 戻る</button><button type="button" id="homeBtn" class="homeFloat" aria-label="最初に戻る">🏠 最初に戻る</button><main>
+
+<section id="welcome" class="screen active">
+<div class="card" style="min-height:70vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:14px">
+<img id="welcomeStartBtn" src="top-ai.jpg" alt="笠原消防署 AI庁舎点検。点検を開始する" role="button" tabindex="0" style="width:min(100%,430px);height:auto;display:block;margin:0 auto;border-radius:18px;cursor:pointer">
+</div></section>
+<section id="setup" class="screen">
+<div class="card"><h1>点検情報</h1>
+<div class="notice">点検情報を確認して開始してください。</div>
+<label>点検日</label><input id="inspectionDate" type="date">
+<div style="font-size:12px;color:#166534;margin:4px 0">📷 初期登録写真：2026年7月1日（47枚）。1階は写真未登録です。</div><div id="previousInspection" class="muted" style="margin:7px 0 14px;font-weight:700">前回点検日：記録なし</div>
+
+<div class="inspectorGrid">
+<div><label>点検者①</label><select id="inspectorSelect1"></select></div>
+<div><label>点検者②</label><select id="inspectorSelect2"></select></div>
+</div>
+<div style="display:flex;gap:8px;margin-top:8px">
+<input id="newInspector" type="text" placeholder="点検者を追加">
+<button id="addInspectorBtn" class="secondary" style="width:38%;margin-top:0">＋ 追加</button>
+</div>
+
+<div class="card" style="margin-top:14px;border:2px solid #2563eb"><h3 style="margin:0 0 8px">💾 過去点検データの引継ぎ</h3><p class="muted">この端末に残る点検履歴を画像込みJSONへ書き出します。11月12日分が残っていれば実データを救出できます。</p><button type="button" id="exportPublicDataBtn" class="secondary">📤 公開用データを書き出す</button><input id="importPublicDataFile" type="file" accept=".json,application/json" style="margin-top:10px"><button type="button" id="importPublicDataBtn" class="secondary">📥 公開用データを読み込む</button><div id="publicDataStatus" class="muted"></div></div><div class="card" style="margin-top:12px;border:1px solid #94a3b8"><h3 style="margin:0 0 8px">📄 既存の点検報告書への転記補助</h3><p class="muted">点検日と点検者を報告書用の文字としてコピーできます。既存様式への自動転記は未対応です。</p><button type="button" id="copyReportInfoBtn" class="secondary">📋 報告書用の基本情報をコピー</button><div id="reportInfoStatus" class="muted"></div></div><button class="primary" id="startBtn" style="margin-top:18px">この内容で点検を開始</button>
+<button id="backWelcome" class="secondary">← 最初の画面へ戻る</button>
+</div></section>
+<section id="areas" class="screen"><h2>点検エリア</h2><p class="notice">📷 過去写真は7月1日分のみ表示します。1階は白紙です。</p><div class="grid">
+<button class="area" data-area="GARAGE">🚒 <b>車庫</b><br><small>撮影位置 01〜20</small></button>
+<button class="area" data-area="1F">🏢 <b>1階</b><br><small>撮影位置 01〜12</small></button>
+<button class="area" data-area="2F">🏢 <b>2階</b><br><small>撮影位置 01〜11</small></button>
+<button class="area" data-area="3F">🏢 <b>3階</b><br><small>撮影位置 01〜11</small></button>
+<button class="area" data-area="RF">☀️ <b>屋上</b><br><small>撮影位置 01〜05</small></button>
+</div>
+<button type="button" id="repairPriorityBtn" class="primary" style="margin-top:14px;background:#b91c1c;border-color:#b91c1c">📊 庁舎全体の補修優先順位</button>
+<div class="inspectionSaveBox"><b>💾 本日の点検記録</b><div class="muted" style="margin-top:5px">点検途中でも保存して、後から同じ日付で再開できます。</div>
+<button type="button" id="saveDraftBtn" class="secondary" style="border-color:#f59e0b;color:#92400e;background:#fffbeb">💾 途中保存</button>
+<button type="button" id="saveInspectionBtn" class="green">✅ 点検完了として保存</button><div id="inspectionSaveStatus" class="saveStatus">未保存</div>
+<button type="button" id="manageInspectionBtn" class="secondary">📚 保存済み点検記録を確認・削除</button>
+<div id="savedInspectionList" style="display:none;margin-top:10px"></div>
+</div>
+<button type="button" class="secondary" id="backStart">← 戻る</button></section>
+
+<section id="repairPriority" class="screen">
+<h2>📊 庁舎全体の補修優先順位</h2>
+<div class="priorityHero"><b>補修候補を全地点から集約</b><div style="font-size:13px;margin-top:5px">危険度・悪化・落下リスク・人や消防車両への影響を共通基準で整理します。</div></div>
+<div class="notice">「変化なし＝安全」ではありません。既存損傷の危険性も評価対象です。順位は修繕計画を検討するための参考で、最終判断は職員・必要に応じ専門業者が行います。</div>
+<div id="prioritySummary" class="muted" style="margin:10px 0;font-weight:800"></div>
+<div id="prioritySummaryCards" class="summaryGrid"></div>
+<h3>📋 補修優先順位・修繕計画一覧</h3>
+<div id="priorityPlanTable" class="priorityTableWrap"></div>
+<h3>🔎 優先順位の詳細</h3>
+<div id="repairPriorityList" class="priorityList"></div>
+<div class="aiPlanBox"><h3 style="margin-top:0">🤖 ChatGPTで庁舎全体を詳細分析</h3><div class="muted">現在保存されている全地点の結果を専用プロンプトにまとめます。順位・根拠・修繕内容・金額・対応時期・一括補修候補をChatGPTで再評価できます。</div><textarea id="priorityAiPrompt" readonly></textarea><button type="button" id="copyPriorityPromptBtn" class="secondary">📋 優先順位分析プロンプトをコピー</button><button type="button" id="openPriorityChatGptBtn" class="primary" style="background:#5b21b6;border-color:#5b21b6">🤖 ChatGPTで優先順位を詳細分析</button></div>
+<button type="button" id="refreshPriorityBtn" class="secondary">↻ 優先順位を再集計</button>
+<button type="button" id="backPriorityAreas" class="secondary">← 点検エリアへ戻る</button>
+</section>
+
+<section id="positions" class="screen">
+<h2 id="areaTitle"></h2><p class="muted">番号をタップして撮影場所を選択してください。</p>
+<div class="viewToggle"><button id="mapViewBtn" class="primary">▦ 簡易マップ</button><button id="listViewBtn" class="secondary" style="margin-top:0">▦ 写真一覧</button></div>
+<div id="mapView" class="mapPanel">
+ <div class="mapHead"><b id="mapAreaName">撮影場所</b><span id="mapProgress" class="mapProgress">0 / 25</span></div>
+ <div class="mapTrack"><div id="mapFill" class="mapFill"></div></div>
+ <div id="simpleMap" class="simpleMap"></div>
+ <div class="mapLegend">○ 未撮影　● 緑＝前回写真あり　※ 仮配置・縮尺なし。実際の庁舎配置は今後登録できます。</div>
+</div>
+<div id="listView" style="display:none"><div id="positionGrid" class="positions"></div></div>
+<button class="secondary" id="backAreas">← エリアへ</button></section>
+
+<section id="capture" class="screen">
+<h2 id="capTitle"></h2><div id="previousPhotoDate" style="font-weight:800;color:#1e3a8a;background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:9px 11px;margin:8px 0">前回点検日：記録なし</div><p id="guide" class="muted"></p>
+<div class="cam"><video id="video" playsinline webkit-playsinline autoplay muted></video><img id="overlay" alt=""></div>
+<div id="status" class="status">① カメラを起動してください。</div>
+<div id="opacityWrap"><label>前回写真の透明度</label><input id="opacity" type="range" min="10" max="80" value="42"></div>
+<button id="camBtn" class="primary">📷 カメラを起動</button>
+<div class="shutterBar">
+<div id="zoomControls" class="zoomControls" style="display:none">
+
+
+<b id="zoomValue" class="zoomValue">1.0×</b>
+<button type="button" id="zoomOutBtn" class="zoomBtn">➖ ズームアウト</button>
+<button type="button" id="zoomInBtn" class="zoomBtn">➕ ズームアップ</button>
+</div>
+<button type="button" id="shotBtn" class="shot" style="display:none">📸 撮影する</button>
+</div><div class="muted" style="text-align:center;margin:-4px 0 8px">📐最大画角：利用可能な広角候補を優先します。➕ズームアップ：拡大します。</div>
+<button id="switchBtn" class="secondary">🔄 カメラ切替</button>
+<div id="review"><h2>今回の撮影写真</h2><img id="reviewImg" class="reviewImg">
+<div class="assessBox">
+ <h3 style="margin:0 0 8px">🤖 撮影後評価・概算修繕費</h3>
+<p class="warningCost">この公開版単体では写真の意味を理解する生成AIは内蔵していません。前回・今回写真を並べて確認し、AI診断結果または点検者判断を5段階・状態変化・優先度として記録し、公開相場データから概算費用を計算します。</p>
+ <div id="prevCompare" class="comparePhotos" style="display:none"><div><small>今回（最新）</small><img id="currentAssessImg"></div><div><small>前回</small><img id="prevAssessImg"></div></div>
+ <div class="assessGrid">
+  <label>状態レベル<select id="conditionLevel"><option value="1">Lv.1 良好</option><option value="2">Lv.2 軽微</option><option value="3" selected>Lv.3 要観察</option><option value="4">Lv.4 要修繕</option><option value="5">Lv.5 危険・早急対応</option></select></label>
+  <label>前回からの状態<select id="changeState"><option>変化なし</option><option>変化あり（悪化）</option><option>変化あり（改善）</option><option>判定困難</option><option>初回・比較なし</option></select></label>
+  <label>修繕優先度<select id="priority"><option value="A">A：最優先</option><option value="B">B：早期</option><option value="C" selected>C：計画修繕</option><option value="D">D：経過観察</option></select></label>
+  <label>修繕種類<select id="repairType"><option value="ceiling">天井材・ボード補修</option><option value="crack">ひび割れ・クラック</option><option value="seal">シーリング・目地</option><option value="waterproof">防水補修</option><option value="paint">外壁・塗装</option><option value="other">その他</option></select></label>
+  <label>おおよその施工量<input id="repairQty" type="number" min="0" step="0.1" value="10"></label>
+  <label>単位<select id="repairUnit"><option value="sqm">㎡</option><option value="m">m</option><option value="job">一式</option></select></label>
+  <label>高所作業<select id="heightWork"><option value="none">なし</option><option value="scaffold">足場が必要</option><option value="lift">高所作業車を検討</option></select></label>
+  <label>足場面積（㎡）<input id="scaffoldArea" type="number" min="0" step="1" value="0"></label>
+  <label>アスベスト等特殊対応<select id="specialWork"><option value="none">なし・不明</option><option value="asbestos">あり（別途見積）</option></select></label>
+ </div>
+ <div class="assessGrid">
+<label>人・車両への影響<select id="impactRisk"><option value="1">低</option><option value="2">中</option><option value="3">高</option></select></label>
+<label>落下・破損等の危険<select id="fallRisk"><option value="1">低</option><option value="2">中</option><option value="3">高</option></select></label>
+</div>
+<button type="button" id="estimateBtn" class="primary">💰 診断結果・概算費用を更新</button><button type="button" id="aiDetailBtn" class="secondary" style="display:none">🤖 AIで詳細確認する</button><div id="aiDetailPanel" class="card" style="display:none"><h3>🤖 AI詳細確認</h3><textarea id="aiDetailPrompt" style="width:100%;min-height:220px"></textarea><button type="button" id="copyAiPromptBtn" class="secondary">📋 AI診断依頼文をコピー</button><button type="button" id="makeCompareImageBtn" class="secondary">🖼 最新・前回・最古の3枚比較画像を作成</button><button type="button" id="openChatGptBtn" class="primary" style="background:#5b21b6;border-color:#5b21b6">🤖 ChatGPTで詳細確認</button><div class="muted" style="font-size:12px;margin:6px 0">「比較画像を作成」を押すと同じ撮影位置の最新・前回・最古の3枚を1枚の画像にまとめて保存できます。保存した画像をChatGPTへ添付してください。</div><a id="downloadCompareImage" style="display:none" download="facility_ai_compare.jpg">比較画像を保存</a></div>
+ <table class="evalTable"><tr><th>状態レベル</th><td id="evalLevel">Lv.3 要観察</td></tr><tr><th>前回から</th><td id="evalChange">－</td></tr><tr><th>優先度</th><td id="evalPriority">C：計画修繕</td></tr><tr><th>職員修繕可否</th><td id="staffRepair">－</td></tr><tr><th>判定根拠</th><td id="diagnosisBasis">前回写真との比較・危険性・施工条件を確認</td></tr><tr><th>本体修繕</th><td id="baseCost">－</td></tr><tr><th>足場・高所作業</th><td id="accessCost">－</td></tr><tr><th>諸経費等</th><td id="miscCost">－</td></tr><tr><th>総額概算</th><td><span id="totalCost" class="costBig">－</span></td></tr></table>
+ <div style="margin:12px 0;padding:12px;border:1px solid #fdba74;background:#fff7ed;border-radius:10px"><b>🏗 高所作業費の扱い</b><br>天井・屋根等は、高所作業設備の必要性が高いものとして足場等の費用を概算計上します。実際の施工方法（足場・ローリングタワー・高所作業車等）と正式金額は業者確認とします。</div><p class="warningCost">※予算検討用の概算です。正式な工事価格ではありません。現地条件、施工範囲、最低工事費、足場、養生、撤去・廃棄、設備移設、アスベスト等で大きく変動します。特殊対応は金額に自動加算せず「別途見積」とします。</p>
+</div>
+<button id="saveBtn" class="green">💾 この写真を保存</button>
+<button id="retryBtn" class="secondary">↻ 撮り直す</button></div>
+<button type="button" id="diagnosisBtn" class="primary" onclick="openDirectDiagnosis();return false;">📊 この位置の診断結果を見る</button>
+<button type="button" id="backToPriorityBtn" class="secondary priorityReturn">← 補修優先順位へ戻る</button><button id="historyBtn" class="secondary">🕘 この位置の写真履歴を見る</button>
+<canvas id="canvas" hidden></canvas><button id="backPositions" class="secondary">← 撮影位置一覧へ</button>
+</section>
+<section id="diagnosis" class="screen">
+<h2 id="diagnosisTitle">診断結果</h2>
+<div id="diagnosisContent"></div>
+<button type="button" id="editDiagnosisBtn" class="primary">✏️ 評価・概算を編集する</button>
+<button type="button" id="backDiagnosisPositions" class="secondary">← 撮影位置一覧へ</button>
+</section>
+
+<section id="diagnosisV411" class="screen">
+  <h2 id="diag411Title">📊 撮影位置の診断</h2>
+  <div class="diag411Hero">
+    <div><span>今回点検</span><b id="diag411CurDate">－</b></div>
+    <div><span>前回点検</span><b id="diag411PrevDate">2026/10/25</b></div>
+  </div>
+
+  <div class="comparePhotos diag411Compare">
+    <div><small>今回写真（最新）</small><img id="diag411CurImg" alt="今回写真"><p id="diag411CurNone" class="muted"></p></div>
+    <div><small>前回写真</small><img id="diag411PrevImg" alt="前回写真"><p id="diag411PrevNone" class="muted"></p></div>
+  </div>
+
+  <div class="card">
+    <h3>① 前回からの変化</h3>
+    <div class="change411">
+      <button type="button" data-change="変化なし">🟢 変化なし</button>
+      <button type="button" data-change="変化あり（悪化）">🔴 悪化</button>
+      <button type="button" data-change="変化あり（改善）">🔵 改善</button>
+      <button type="button" data-change="判定困難">⚪ 判定困難</button>
+    </div>
+    <input type="hidden" id="diag411Change" value="判定困難">
+  </div>
+
+  <div class="card">
+    <h3>② 状態・危険性</h3>
+    <label>状態レベル
+      <select id="diag411Level">
+        <option value="1">Lv.1　異常なし・軽微</option>
+        <option value="2">Lv.2　経過観察</option>
+        <option value="3">Lv.3　修繕検討</option>
+        <option value="4">Lv.4　早期対応</option>
+        <option value="5">Lv.5　緊急対応</option>
+      </select>
+    </label>
+    <label>落下・破損等の危険
+      <select id="diag411Fall"><option value="1">低</option><option value="2">中</option><option value="3">高</option></select>
+    </label>
+    <label>人・車両への影響
+      <select id="diag411Impact"><option value="1">低</option><option value="2">中</option><option value="3">高</option></select>
+    </label>
+    <label>判定理由・確認事項
+      <textarea id="diag411Reason" rows="4" placeholder="例：前回写真と比べ、開口部の拡大は明確に確認できない。撮影角度が異なるため判定困難。"></textarea>
+    </label>
+  </div>
+
+  <div class="card">
+    <h3>③ 修繕条件・概算</h3>
+    <label>修繕内容
+      <select id="diag411Repair">
+        <option value="minor">軽微な補修</option>
+        <option value="board">板・天井材等の部分交換</option>
+        <option value="crack">ひび・欠損補修</option>
+        <option value="water">漏水・防水関連</option>
+        <option value="paint">塗装・表面補修</option>
+        <option value="other">その他</option>
+      </select>
+    </label>
+    <label>施工規模
+      <select id="diag411Scale"><option value="1">小</option><option value="2">中</option><option value="3">大</option></select>
+    </label>
+    <label>高所・足場
+      <select id="diag411Height"><option value="0">不要</option><option value="1">脚立・簡易高所</option><option value="2">足場・高所作業が必要</option></select>
+    </label>
+    <label>特殊対応
+      <select id="diag411Special"><option value="0">なし</option><option value="1">あり（アスベスト等・別途見積）</option></select>
+    </label>
+  </div>
+
+  <button type="button" id="diag411Calc" class="primary">📋 診断結果を作成・保存</button>
+
+  <div id="diag411Result" class="card diag411Result" style="display:none">
+    <h3>診断結果</h3>
+    <div id="diag411ChangeResult" class="diag411Big">⚪ 判定困難</div>
+    <table class="evalTable">
+      <tr><th>状態</th><td id="diag411LevelResult">－</td></tr>
+      <tr><th>危険度</th><td id="diag411DangerResult">－</td></tr>
+      <tr><th>優先順位</th><td id="diag411PriorityResult">－</td></tr>
+      <tr><th>概算修繕費</th><td id="diag411CostResult" class="costBig">－</td></tr>
+      <tr><th>職員修繕</th><td id="diag411StaffResult">－</td></tr>
+      <tr><th>判定理由</th><td id="diag411ReasonResult">－</td></tr>
+    </table>
+    <p class="muted">※概算は庁舎管理上の予算検討用の目安です。正式金額は現地確認・業者見積で確定してください。</p>
+  </div>
+
+  <button type="button" id="diag411BackCapture" class="secondary">← 撮影画面へ戻る</button>
+  <button type="button" id="diag411BackPositions" class="secondary">← 撮影位置一覧へ戻る</button>
+</section>
+<section id="history" class="screen"><h2 id="historyTitle">写真履歴</h2><div id="historyList"></div><button id="backCapture" class="secondary">← 撮影画面へ</button></section>
+</main>
+<script>
+(()=>{"use strict";
+const PAST_20261121=[];
+const PAST_20260701=[];
+const BASELINE_20261025=[];
+const names={GARAGE:"車庫","1F":"1階","2F":"2階","3F":"3階",RF:"屋上"};
+const screens=["welcome","setup","areas","positions","capture","diagnosis","diagnosisV411","history","repairPriority"];
+const $=id=>document.getElementById(id);
+let db=null,stream=null,facing="environment",area="",pos=0,capturedBlob=null,previewURL=null;
+let cameFromRepairPriority=false;
+
+window.__kasaharaNavStack=window.__kasaharaNavStack||[];
+function navSnapshotV457(){return {screen:document.querySelector(".screen.active")?.id||"welcome",area:area||"",pos:Number(pos)||0,cameFromRepairPriority:!!cameFromRepairPriority}}
+function show(id,fromBack){
+ const cur=document.querySelector(".screen.active")?.id||"welcome";
+ if(!fromBack&&cur!==id)window.__kasaharaNavStack.push(navSnapshotV457());
+ document.querySelectorAll(".screen").forEach(el=>el.classList.remove("active"));
+ const target=$(id);if(target)target.classList.add("active");
+ const hb=$("homeBtn");if(hb)hb.className="homeFloat"+(id!=="welcome"?" show":"");
+ const bb=$("backBtnV456");if(bb)bb.className="backFloat"+(id!=="welcome"?" show":"");
+ scrollTo(0,0);
+}
+function goHome(){stop();window.__kasaharaNavStack=[];if(previewURL){try{URL.revokeObjectURL(previewURL)}catch(e){}previewURL=null}capturedBlob=null;const r=$("review");if(r)r.style.display="none";show("welcome",true)}
+// Ver.4.56: navigation must never depend on IndexedDB readiness.
+function openSetup447(){show("setup");setTimeout(()=>{if(!db)initializeStorageWithRetry().catch(()=>{})},0)}
+function openAreas447(){
+ const d=$("inspectionDate")?.value,n1=$("inspectorSelect1")?.value,n2=$("inspectorSelect2")?.value;
+ if(!d){alert("点検日を入力してください。");return false}
+ if(!n1){alert("点検者①を選択してください。");return false}
+ window.currentInspectionDate=d;window.currentInspector=n2?n1+"・"+n2:n1;
+ const st=$("inspectionSaveStatus");if(st)st.textContent="未保存";
+ try{localStorage.setItem("kasaharaInspector1",n1);localStorage.setItem("kasaharaInspector2",n2)}catch(e){}
+ show("areas");
+ if($("mapView"))$("mapView").style.display="block";if($("listView"))$("listView").style.display="none";
+ return true;
+}
+function key(a,p){return a+"-"+String(p).padStart(2,"0")}
+function b64ToBlob(b64,mime){const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return new Blob([u8],{type:mime||"image/jpeg"})}
+async function seedPast20260701(){
+ if(!db||localStorage.getItem("past20260701Disabled")==="1")return 0;
+ const existing=await new Promise((ok,no)=>{const r=db.transaction("history","readonly").objectStore("history").getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error)});
+ const existingKeys=new Set(existing.filter(x=>x.inspectionDate==="2026-07-01"&&x.importBatch==="past-20260701").map(x=>x.location));
+ const tx=db.transaction(["history","inspections"],"readwrite"),hs=tx.objectStore("history"),ins=tx.objectStore("inspections");let added=0;
+ const deleted=new Set(JSON.parse(localStorage.getItem("past20260701DeletedLocations")||"[]"));const deletedPhotos=new Set(JSON.parse(localStorage.getItem("deletedSeedPhotos")||"[]"));
+ PAST_20260701.forEach((x,i)=>{const loc=x.area+"-"+String(x.position).padStart(2,"0");if(!existingKeys.has(loc)&&!deleted.has(loc)&&!deletedPhotos.has(loc+"|2026-07-01")){hs.add({location:loc,blob:b64ToBlob(x.b64,x.mime),inspectionDate:"2026-07-01",inspector:"過去点検記録",capturedAt:"2026-07-01T09:"+String(Math.floor(i/60)).padStart(2,"0")+":"+String(i%60).padStart(2,"0")+"+09:00",source:"令和8年7月1日の日常点検結果状況（写真）.xlsx",importedPast:true,importBatch:"past-20260701"});added++}});
+ ins.put({id:"2026-07-01",date:"2026-07-01",inspector1:"過去点検記録",inspector2:"",inspectors:"過去点検記録",savedAt:"2026-07-01T10:00:00+09:00",photoCount:47,photos:PAST_20260701.map(x=>({area:x.area,position:x.position,inspector:"過去点検記録"})),source:"令和8年7月1日の日常点検結果状況（写真）.xlsx",importedPast:true,importBatch:"past-20260701"});
+ return new Promise((ok,no)=>{tx.oncomplete=()=>ok(added);tx.onerror=()=>no(tx.error)});
+}
+async function deleteHistoryRecordById(id){return new Promise((ok,no)=>{const tx=db.transaction("history","readwrite");tx.objectStore("history").delete(id);tx.oncomplete=ok;tx.onerror=()=>no(tx.error)})}
+async function deletePast20260701All(){
+ if(!db)await openDB();if(!confirm("2026年7月1日の取り込み過去写真47枚だけを削除しますか？\\n10月25日の基準写真・現在の点検写真は残ります。"))return;
+ const all=await new Promise((ok,no)=>{const r=db.transaction("history","readonly").objectStore("history").getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error)});
+ const targets=all.filter(x=>x.importBatch==="past-20260701");localStorage.setItem("past20260701Disabled","1");
+ const tx=db.transaction(["history","inspections"],"readwrite"),hs=tx.objectStore("history"),ins=tx.objectStore("inspections");targets.forEach(x=>hs.delete(x.id));ins.delete("2026-07-01");
+ await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});$("publicDataStatus").textContent="7月1日の過去写真 "+targets.length+"枚を削除しました。";await updatePreviousInspection();
+}
+async function migrate1F20261121V448(){
+ if(!db||localStorage.getItem("kasahara_v448_1f_fixed")==="1")return;
+ try{
+  const tx=db.transaction(["history"],"readwrite"),st=tx.objectStore("history");
+  const all=await new Promise((ok,no)=>{const r=st.getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error)});
+  all.filter(r=>r.location&&r.location.startsWith("1F-")&&r.inspectionDate==="2026-11-21"&&r.importBatch==="past-20261121").forEach(r=>st.delete(r.id));
+  PAST_20261121.filter(x=>x.area==="1F").forEach((x,i)=>st.add({location:"1F-"+String(x.position).padStart(2,"0"),blob:b64ToBlob(x.b64,x.mime),inspectionDate:"2026-11-21",inspector:"11月21日点検記録",capturedAt:"2026-11-21T09:"+String(Math.floor(i/60)).padStart(2,"0")+":"+String(i%60).padStart(2,"0")+"+09:00",source:"11月21日常点検結果状況（写真）(2).xlsx",importedPast:true,importBatch:"past-20261121",sourceImage:x.sourceImage}));
+  await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});
+  localStorage.setItem("kasahara_v448_1f_fixed","1");
+ }catch(e){console.warn("1F migration",e)}
+}
+async function restore1FPhotosV457(){
+ const db=await openDB();const tx=db.transaction(["history"],"readwrite"),hs=tx.objectStore("history");
+ const all=await reqP(hs.getAll()),exact=new Set(all.map(r=>(r.location||"")+"|"+(r.inspectionDate||"")));let added=0;
+ PAST_20261121.filter(x=>x.area==="1F").forEach((x,i)=>{const loc="1F-"+String(x.position).padStart(2,"0"),fp=loc+"|2026-11-21";if(!exact.has(fp)){hs.add({location:loc,blob:b64ToBlob(x.b64,x.mime),inspectionDate:"2026-11-21",inspector:"1階 過去点検記録",capturedAt:"2026-11-21T09:"+String(Math.floor(i/60)).padStart(2,"0")+":"+String(i%60).padStart(2,"0")+"+09:00",source:"11月21日常点検結果状況（写真）(2).xlsx",importedPast:true,importBatch:"past-20261121",sourceImage:x.sourceImage,restoredBy:"v4.57"});exact.add(fp);added++;}});
+ await txDone(tx);console.info("Ver.4.79 1階写真復旧",{added,totalExpected:12});
+}
+async function seedPast20261121(){
+ const db=await openDB(),tx=db.transaction(["history","inspections"],"readwrite"),hs=tx.objectStore("history"),ins=tx.objectStore("inspections");
+ const all=await reqP(hs.getAll()),deletedPhotos=new Set(JSON.parse(localStorage.getItem("deletedSeedPhotos")||"[]"));
+ const already=all.some(x=>x.importBatch==="past-20261121");
+ if(!already){let added=0;PAST_20261121.forEach((x,i)=>{const loc=x.area+"-"+String(x.position).padStart(2,"0"),fp=loc+"|2026-11-21";if(!deletedPhotos.has(fp)){hs.add({location:loc,blob:b64ToBlob(x.b64,x.mime),inspectionDate:"2026-11-21",inspector:"11月21日点検記録",capturedAt:"2026-11-21T09:"+String(Math.floor(i/60)).padStart(2,"0")+":"+String(i%60).padStart(2,"0")+"+09:00",source:"11月21日常点検結果状況（写真）(2).xlsx",importedPast:true,importBatch:"past-20261121",sourceImage:x.sourceImage});added++}});
+ ins.put({id:"2026-11-21",date:"2026-11-21",inspector1:"既存点検記録",inspector2:"",inspectors:"既存点検記録",savedAt:"2026-11-21T10:30:00+09:00",photoCount:PAST_20261121.length,photos:PAST_20261121.map(x=>({area:x.area,position:x.position,inspector:"既存点検記録"})),source:"11月21日常点検結果状況（写真）(2).xlsx",importedPast:true,importBatch:"past-20261121"});
+ }
+ return new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+}
+async function restorePre1121Photos(){
+ const db=await openDB();
+ // Ver.4.56: 11/21投入前の基準写真を「場所＋日付」で全件照合し、不足分を強制復元する。
+ // 過去バージョンで誤って削除フラグが付いた可能性があるため、7/1・10/25の基準写真については削除フラグを解除する。
+ let deletedPhotos=[];try{deletedPhotos=JSON.parse(localStorage.getItem('deletedSeedPhotos')||'[]')}catch(e){}
+ deletedPhotos=deletedPhotos.filter(fp=>!(String(fp).endsWith('|2026-07-01')||String(fp).endsWith('|2026-10-25')));
+ localStorage.setItem('deletedSeedPhotos',JSON.stringify(deletedPhotos));
+ localStorage.removeItem('past20260701Disabled');
+ localStorage.removeItem('past20260701DeletedLocations');
+ const tx=db.transaction(['history','inspections'],'readwrite'),hs=tx.objectStore('history'),ins=tx.objectStore('inspections');
+ const all=await reqP(hs.getAll());
+ const exact=new Set(all.map(r=>(r.location||'')+'|'+(r.inspectionDate||'')));
+ let added7=0,added10=0;
+ PAST_20260701.forEach((x,i)=>{const loc=x.area+'-'+String(x.position).padStart(2,'0'),fp=loc+'|2026-07-01';if(!exact.has(fp)){hs.add({location:loc,blob:b64ToBlob(x.b64,x.mime),inspectionDate:'2026-07-01',inspector:'過去点検記録',capturedAt:'2026-07-01T09:'+String(Math.floor(i/60)).padStart(2,'0')+':'+String(i%60).padStart(2,'0')+'+09:00',source:'令和8年7月1日の日常点検結果状況（写真）.xlsx',importedPast:true,importBatch:'past-20260701',restoredBy:'v4.55'});exact.add(fp);added7++;}});
+ BASELINE_20261025.forEach((x,i)=>{const loc=x.area+'-'+String(x.position).padStart(2,'0'),fp=loc+'|2026-10-25';if(!exact.has(fp)){hs.add({location:loc,blob:b64ToBlob(x.b64,x.mime),inspectionDate:'2026-10-25',inspector:'既存点検記録',capturedAt:'2026-10-25T09:'+String(Math.floor(i/60)).padStart(2,'0')+':'+String(i%60).padStart(2,'0')+'+09:00',source:'10月25日常点検結果状況（写真）.xlsx',baseline:true,restoredBy:'v4.55'});exact.add(fp);added10++;}});
+
+
+ await txDone(tx);
+ console.info('Ver.4.56 過去写真復元', {added7,added10,totalExpected:94});
+}
+async function removeImported1121Photos(){
+ const db=await openDB();const tx=db.transaction(['history','inspections'],'readwrite'),hs=tx.objectStore('history'),ins=tx.objectStore('inspections');
+ const all=await reqP(hs.getAll());
+ all.filter(r=>(r.importBatch==='past-20261121'||String(r.source||'').includes('11月21日常点検結果状況'))&&!String(r.location||'').startsWith('1F-')).forEach(r=>hs.delete(r.id));
+ const rec=await reqP(ins.get('2026-11-21'));if(rec&&(rec.importBatch==='past-20261121'||String(rec.source||'').includes('11月21日常点検結果状況')))ins.delete('2026-11-21');
+ await txDone(tx);
+}
+async function seedBaseline20261025(){
+ if(!db)return;
+ const existing=await new Promise((ok,no)=>{const r=db.transaction("history","readonly").objectStore("history").getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error)});
+ const existingKeys=new Set(existing.filter(x=>x.inspectionDate==="2026-10-25").map(x=>x.location));const deletedPhotos=new Set(JSON.parse(localStorage.getItem("deletedSeedPhotos")||"[]"));
+ const tx=db.transaction(["history","inspections"],"readwrite"),hs=tx.objectStore("history"),ins=tx.objectStore("inspections");
+ let added=0;
+ BASELINE_20261025.forEach((x,i)=>{const loc=x.area+"-"+String(x.position).padStart(2,"0");if(!existingKeys.has(loc)&&!deletedPhotos.has(loc+"|2026-10-25")){hs.add({location:loc,blob:b64ToBlob(x.b64,x.mime),inspectionDate:"2026-10-25",inspector:"既存点検記録",capturedAt:"2026-10-25T09:"+String(Math.floor(i/60)).padStart(2,"0")+":"+String(i%60).padStart(2,"0")+"+09:00",source:"10月25日常点検結果状況（写真）.xlsx",baseline:true});added++}});
+ ins.put({id:"2026-10-25",date:"2026-10-25",inspector1:"既存点検記録",inspector2:"",inspectors:"既存点検記録",savedAt:"2026-10-25T10:00:00+09:00",photoCount:47,photos:BASELINE_20261025.map(x=>({area:x.area,position:x.position,inspector:"既存点検記録"})),source:"10月25日常点検結果状況（写真）.xlsx",baseline:true});
+ return new Promise((ok,no)=>{tx.oncomplete=()=>ok(added);tx.onerror=()=>no(tx.error)});
+}
+// Ver.4.79: retain all previously stored data; only July 1 is visible as a historical baseline.
+function visiblePhotoV460(x){
+  if(!x || !x.location) return false;
+  const is1F=String(x.location).startsWith("1F-");
+  const newCapture=!x.importBatch && !x.baseline && !x.importedPast &&
+    String(x.capturedAt||"")>="2026-12-06T00:00:00";
+  return newCapture || (!is1F && (x.inspectionDate==="2026-11-21" || x.inspectionDate==="2026-07-01" || x.inspectionDate==="2026-10-25" || x.inspectionDate==="2026-10-08" || x.inspectionDate==="2026-07-24" || x.inspectionDate==="2026-08-08" || x.inspectionDate==="2026-09-09"));
+}
+async function seedJulyOnlyV460(){
+  if(!db)return;
+  const all=await new Promise((ok,no)=>{const r=db.transaction("history","readonly").objectStore("history").getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error)});
+  const existing=new Set(all.filter(x=>x.inspectionDate==="2026-07-01").map(x=>x.location));
+  const missing=PAST_20260701.filter(x=>x.area!=="1F"&&!existing.has(x.area+"-"+String(x.position).padStart(2,"0")));
+  if(!missing.length)return;
+  const tx=db.transaction("history","readwrite"),store=tx.objectStore("history");
+  missing.forEach((x,i)=>store.add({location:x.area+"-"+String(x.position).padStart(2,"0"),blob:b64ToBlob(x.b64,x.mime),
+    inspectionDate:"2026-07-01",inspector:"過去点検記録",capturedAt:"2026-07-01T09:"+String(Math.floor(i/60)).padStart(2,"0")+":"+String(i%60).padStart(2,"0")+"+09:00",
+    importBatch:"past-20260701",source:"7月1日Excel"}));
+  await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});
+}
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open("KasaharaFacilityInspectionHistory",3);r.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains("history"))d.createObjectStore("history",{keyPath:"id",autoIncrement:true}).createIndex("location","location",{unique:false});if(!d.objectStoreNames.contains("inspections"))d.createObjectStore("inspections",{keyPath:"id"});if(!d.objectStoreNames.contains("diagnostics"))d.createObjectStore("diagnostics",{keyPath:"location"})};r.onsuccess=e=>{db=e.target.result;resolve(db)};r.onerror=()=>reject(r.error)})}
+function allHistory(k){if(!db)return Promise.resolve([]);return new Promise((resolve,reject)=>{try{const r=db.transaction("history","readonly").objectStore("history").index("location").getAll(k);r.onsuccess=()=>resolve((r.result||[]).filter(visiblePhotoV460).sort((a,b)=>new Date(a.capturedAt)-new Date(b.capturedAt)));r.onerror=()=>reject(r.error)}catch(e){resolve([])}})}
+function builtInPhotoV456(k){
+ const m=String(k||"").match(/^(GARAGE|1F|2F|3F|RF)-(\d+)$/);if(!m)return null;
+ const a=m[1],p=Number(m[2]),c=[];if(a==="1F")return null;
+ const x10=(typeof BASELINE_20261025!=="undefined"?BASELINE_20261025:[]).find(v=>(v.area===a||(a==="RF"&&v.area==="ROOF"))&&Number(v.position)===p);
+ if(false && x10)c.push({location:k,blob:b64ToBlob(x10.b64,x10.mime),inspectionDate:"2026-10-25",inspector:"既存点検記録",capturedAt:"2026-10-25T09:00:00+09:00",baseline:true,syntheticFallback:true});
+ const x7=(typeof PAST_20260701!=="undefined"?PAST_20260701:[]).find(v=>(v.area===a||(a==="RF"&&v.area==="ROOF"))&&Number(v.position)===p);
+ if(x7)c.push({location:k,blob:b64ToBlob(x7.b64,x7.mime),inspectionDate:"2026-07-01",inspector:"過去点検記録",capturedAt:"2026-07-01T09:00:00+09:00",importedPast:true,syntheticFallback:true});
+ return c.sort((a,b)=>new Date(a.capturedAt)-new Date(b.capturedAt)).pop()||null;
+}
+async function getPhoto(k){
+ let h=[];try{h=(await allHistory(k)).filter(visiblePhotoV460)}catch(e){}
+ const dbRec=h.length?h[h.length-1]:null,base=null;
+ if(!dbRec)return base;if(!base)return dbRec;
+ return new Date(dbRec.capturedAt||dbRec.inspectionDate)>=new Date(base.capturedAt||base.inspectionDate)?dbRec:base;
+}
+function putPhoto(k,blob){return new Promise((resolve,reject)=>{const r=db.transaction("history","readwrite").objectStore("history").add({location:k,blob,inspectionDate:window.currentInspectionDate,inspector:window.currentInspector,capturedAt:new Date().toISOString()});r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+
+function getDiagnostic(k){if(!db)return Promise.resolve(null);return new Promise((resolve,reject)=>{try{const r=db.transaction("diagnostics","readonly").objectStore("diagnostics").get(k);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>resolve(null)}catch(e){resolve(null)}})}
+function putDiagnostic(k,data){return new Promise((resolve,reject)=>{const r=db.transaction("diagnostics","readwrite").objectStore("diagnostics").put({location:k,...data,updatedAt:new Date().toISOString()});r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+function diagnosisBadge(change){
+ if(change==="変化あり（悪化）")return "🔴 変化あり（悪化）";
+ if(change==="変化あり（改善）")return "🔵 変化あり（改善）";
+ if(change==="変化なし")return "🟢 変化なし";
+ return "⚪ "+(change||"判定困難");
+}
+async function saveCurrentDiagnostic(){
+ const data={
+  inspectionDate:window.currentInspectionDate||"",
+  level:$("conditionLevel").value,
+  levelText:$("conditionLevel").options[$("conditionLevel").selectedIndex].text,
+  change:$("changeState").value,
+  priority:$("priority").value,
+  priorityText:$("priority").options[$("priority").selectedIndex].text,
+  repairType:$("repairType").value,repairQty:$("repairQty").value,repairUnit:$("repairUnit").value,
+  heightWork:$("heightWork").value,scaffoldArea:$("scaffoldArea").value,specialWork:$("specialWork").value,
+  impactRisk:$("impactRisk").value,fallRisk:$("fallRisk").value,
+  staffRepair:$("staffRepair").textContent,basis:$("diagnosisBasis").textContent,
+  baseCost:$("baseCost").textContent,accessCost:$("accessCost").textContent,miscCost:$("miscCost").textContent,totalCost:$("totalCost").textContent
+ };
+ await putDiagnostic(key(area,pos),data);
+ return data;
+}
+async function loadDiagnosticIntoForm(){
+ const d=await getDiagnostic(key(area,pos));if(!d)return null;
+ if(d.level)$("conditionLevel").value=d.level;if(d.change)$("changeState").value=d.change;if(d.priority)$("priority").value=d.priority;
+ if(d.repairType)$("repairType").value=d.repairType;if(d.repairQty!==undefined)$("repairQty").value=d.repairQty;if(d.repairUnit)$("repairUnit").value=d.repairUnit;
+ if(d.heightWork)$("heightWork").value=d.heightWork;if(d.scaffoldArea!==undefined)$("scaffoldArea").value=d.scaffoldArea;if(d.specialWork)$("specialWork").value=d.specialWork;
+ if(d.impactRisk)$("impactRisk").value=d.impactRisk;if(d.fallRisk)$("fallRisk").value=d.fallRisk;
+ estimateRepair();return d;
+}
+
+function getAllDiagnostics438(){if(!db)return Promise.resolve([]);return new Promise((resolve,reject)=>{try{const r=db.transaction("diagnostics","readonly").objectStore("diagnostics").getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)}catch(e){reject(e)}})}
+function priorityText454(d){return [d.basis,d.repairType,d.staffRepair,d.levelText,d.priorityText].filter(Boolean).join(" ").toLowerCase()}
+function priorityBreakdown454(d){
+ const level=Number(d.level||0),fall=Number(d.fallRisk||0),impact=Number(d.impactRisk||0),t=priorityText454(d);
+ const has=(re)=>re.test(t);
+ let human=Math.min(30, fall*8+impact*5+(has(/人身|負傷|事故|落下.*人|職員.*危険|来庁者.*危険/)?10:0));
+ let damage=Math.min(25,(has(/落下|剥離|欠損|開口|脱落|浮き|破損|亀裂|ひび/)?12:0)+fall*5+(level>=4?5:0));
+ let worsen=d.change==="変化あり（悪化）"?20:(d.change==="変化なし"?0:(d.change==="判定困難"?1:2));
+ let operation=Math.min(15,impact*4+(has(/消防車|救急車|車両|出動|動線|業務|活動|庁舎機能/)?7:0));
+ let urgency=Math.min(10,(level>=5?10:level===4?8:level===3?5:level===2?2:0)+(String(d.priority||'')==='A'?3:String(d.priority||'')==='B'?2:0));
+ return {human,damage,worsen,operation,urgency,total:Math.min(100,human+damage+worsen+operation+urgency)};
+}
+function priorityScore438(d){return priorityBreakdown454(d).total}
+function priorityClass438(score,d){if(score>=80||Number(d.level)>=5||Number(d.fallRisk)>=3)return "A";if(score>=60||Number(d.level)>=4)return "B";if(score>=35||Number(d.level)>=3)return "C";return "D"}
+function priorityLabel438(c){return c==="A"?"A：最優先":c==="B"?"B：優先対応":c==="C"?"C：計画修繕":"D：経過観察"}
+function priorityReason438(d){const b=d.breakdown||priorityBreakdown454(d),a=[];if(b.human>=15)a.push("人身事故リスクを重視");if(b.damage>=12)a.push("落下・剥離・欠損等の現存損傷");if(b.worsen>=15)a.push("前回からの悪化");if(b.operation>=8)a.push("消防車両・業務への影響");if(b.urgency>=8)a.push("状態レベル・緊急性が高い");if(d.change==="判定困難"&&a.length===0)a.push("判定困難のみでは上位化しない");if(!a.length)a.push("全地点を共通基準で相対評価");return a.join("／")}
+function priorityScoreDetail454(d){const b=d.breakdown||priorityBreakdown454(d);return `総合 ${b.total}/100点（人身 ${b.human}/30・損傷 ${b.damage}/25・悪化 ${b.worsen}/20・業務影響 ${b.operation}/15・緊急性 ${b.urgency}/10）`}
+function locName439(d){const loc=String(d.location||''),m=loc.match(/^(GARAGE|1F|2F|3F|RF)-(\d+)/);return m?((names[m[1]]||m[1])+"・撮影位置 "+m[2]):loc}
+function priorityLocationParts445(loc){const m=String(loc||"").match(/^(GARAGE|1F|2F|3F|RF)-(\d+)/);return m?{area:m[1],pos:Number(m[2])}:null}
+function openPriorityLocation445(loc){
+ const x=priorityLocationParts445(loc);
+ if(!x){alert("点検場所を開けませんでした。");return false;}
+ cameFromRepairPriority=true;
+ area=x.area; pos=x.pos;
+ // 優先順位からの移動はDBを待たず、目的地点を即表示する
+ Promise.resolve().then(()=>openCapture(x.pos)).catch(()=>{
+   $("capTitle").textContent=(names[x.area]||x.area)+"｜撮影位置 "+String(x.pos).padStart(2,"0");
+   show("capture");
+ });
+ const b=$("backToPriorityBtn");if(b)b.style.display="block";
+ return false;
+}
+function escAttr445(v){return String(v||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function repairName439(d){const x=COST_PUBLIC_DATA[d.repairType];return x?x.name:(d.repairType||"要確認")}
+function timing439(c){return c==="A"?"早急に確認・対応":c==="B"?"早期対応":c==="C"?"計画修繕":"経過観察"}
+function buildPriorityPrompt439(rows){
+ const data=rows.map((d,i)=>`${i+1}. ${locName439(d)}\n状態：${d.levelText||('Lv.'+(d.level||'－'))}\n前回比較：${d.change||'－'}\n登録優先度：${d.priorityText||d.priority||'－'}\n落下等リスク：${d.fallRisk||'－'}／人・車両・業務影響：${d.impactRisk||'－'}\n修繕種類：${repairName439(d)}\n職員修繕可否：${d.staffRepair||'－'}\n判定根拠：${d.basis||'－'}\n本体修繕：${d.baseCost||'－'}／高所等：${d.accessCost||'－'}／諸経費：${d.miscCost||'－'}／総額概算：${d.totalCost||'－'}`).join('\n\n');
+ return `【笠原消防署 AI庁舎点検・補修優先順位分析】\n以下はWebアプリに保存された点検結果です。庁舎全体を横断して、補修優先順位を相対評価してください。人身事故・落下等の現存損傷・悪化・消防業務への影響を重視し、判定困難という理由だけで上位にしないでください。\n\n重要：\n・「変化なし＝安全」としない。既存損傷の危険性を別に評価する。\n・人の印象だけで悪化を断定せず、写真比較結果を尊重する。\n・AIだけで修繕実施を決定せず、職員の最終判断を支援する。\n・金額は業者見積、実績、公表単価等の根拠を優先し、根拠が弱い場合は「参考概算」または「見積取得必要」と明記する。\n\n必ず最初に表を作成し、列は「順位／場所／危険度／前回比較／優先度／修繕内容／概算金額／対応時期／順位の主な理由」とする。\n続けて各順位の詳細表を作成し、「事故リスク、人への影響、消防車両への影響、業務継続への影響、応急措置、職員施工可否、専門業者必要性、修繕方法、金額根拠」を示す。\n最後に「最優先・早期補修・計画修繕・経過観察」の4区分と、同一業者・足場等を共通化できる「一括補修候補」を提案する。\n\n【点検データ】\n${data||'保存された診断結果なし'}`;
+}
+async function renderRepairPriority438(){
+ stop();show("repairPriority");const box=$("repairPriorityList"),sum=$("prioritySummary"),tbl=$("priorityPlanTable"),cards=$("prioritySummaryCards");box.innerHTML='<div class="priorityEmpty">集計しています…</div>';
+ let all=[];try{if(!db)await openDB();all=await getAllDiagnostics438()}catch(e){box.innerHTML='<div class="priorityEmpty">診断結果を読み込めませんでした。</div>';return}
+ const rows=all.map(d=>{const breakdown=priorityBreakdown454(d),score=breakdown.total,cls=priorityClass438(score,d);return {...d,breakdown,score,cls}}).filter(d=>d.cls!=="D"||Number(d.level)>=2).sort((a,b)=>b.score-a.score);
+ const counts={A:0,B:0,C:0,D:0};rows.forEach(d=>counts[d.cls]++);
+ sum.textContent='補修・経過確認候補 '+rows.length+'地点（診断結果が保存された地点から集計）';
+ cards.innerHTML=`<div class="sumCard"><span>🔴 最優先</span><br><b>${counts.A}</b>箇所</div><div class="sumCard"><span>🟠 早期</span><br><b>${counts.B}</b>箇所</div><div class="sumCard"><span>🟡 計画修繕</span><br><b>${counts.C}</b>箇所</div><div class="sumCard"><span>🟢 経過観察</span><br><b>${counts.D}</b>箇所</div>`;
+ if(!rows.length){tbl.innerHTML='<div class="priorityEmpty">修繕計画表を作成する診断結果がありません。</div>';box.innerHTML='<div class="priorityEmpty">補修候補はまだありません。各地点で診断結果を保存すると、ここに自動集約されます。</div>';$("priorityAiPrompt").value=buildPriorityPrompt439([]);return}
+ tbl.innerHTML='<table class="priorityTable"><thead><tr><th>順位</th><th>場所</th><th>総合点</th><th>危険度</th><th>前回比較</th><th>優先度</th><th>修繕内容</th><th>概算金額</th><th>対応時期</th></tr></thead><tbody>'+rows.map((d,i)=>`<tr class="${d.cls}"><td><b>${i+1}位</b></td><td><button type="button" class="priorityLocBtn" data-priority-location="${escAttr445(d.location)}">📷 ${locName439(d)}</button></td><td><b>${d.score}/100</b></td><td>${d.levelText||('Lv.'+(d.level||'－'))}</td><td>${d.change||'－'}</td><td><b>${priorityLabel438(d.cls)}</b></td><td>${repairName439(d)}</td><td><b>${d.totalCost||'見積取得必要'}</b></td><td>${timing439(d.cls)}</td></tr>`).join('')+'</tbody></table>';
+ box.innerHTML=rows.map((d,i)=>`<div class="priorityItem ${d.cls}"><div class="rankNo">${i+1}位　${priorityLabel438(d.cls)}</div><div class="rankMeta">${locName439(d)}　｜　${d.levelText||('Lv.'+(d.level||'－'))}</div><div class="rankReason"><b>総合評価：</b>${priorityScoreDetail454(d)}<br><b>順位の理由：</b>${priorityReason438(d)}<br><b>前回から：</b>${d.change||'－'}<br><b>推奨修繕：</b>${repairName439(d)}<br><b>職員修繕：</b>${d.staffRepair||'要確認'}<br><b>本体修繕：</b>${d.baseCost||'－'}　<b>高所等：</b>${d.accessCost||'－'}<br><b>諸経費：</b>${d.miscCost||'－'}<br><b>総額概算：</b>${d.totalCost||'見積取得必要'}<br><b>推奨対応時期：</b>${timing439(d.cls)}<br><b>判定根拠：</b>${d.basis||'－'}</div><button type="button" class="priorityJumpBtn" data-priority-location="${escAttr445(d.location)}">📷 この点検場所・写真を確認する</button></div>`).join('');
+ $("priorityAiPrompt").value=buildPriorityPrompt439(rows);
+}
+
+async function showDiagnosis(){
+ stop();show("diagnosis");
+ $("diagnosisTitle").textContent=(names[area]||area||"点検位置")+"｜撮影位置 "+String(pos||"").padStart(2,"0")+"｜診断結果";
+ $("diagnosisContent").innerHTML='<div class="card"><b>診断結果を読み込んでいます…</b></div>';
+ try{
+  if(!db)await openDB();let d=null,h=[];
+  try{d=await getDiagnostic(key(area,pos))}catch(e){}
+  try{h=(await allHistory(key(area,pos))).filter(visiblePhotoV460)}catch(e){}
+  const cur=h.length?h[h.length-1]:null,prev=h.length>1?h[h.length-2]:null;
+  let photos='<div class="comparePhotos">';
+  photos+=cur?'<div><small>今回（最新） '+(cur.inspectionDate||"")+'</small><img src="'+urlFor(cur.blob)+'"></div>':'<div class="card"><b>今回写真</b><p>まだ撮影されていません。</p></div>';
+  photos+=prev?'<div><small>前回 '+(prev.inspectionDate||"")+'</small><img src="'+urlFor(prev.blob)+'"></div>':'<div class="card"><b>前回写真</b><p>確認できません。</p></div>';
+  photos+='</div>';
+  if(!d){$("diagnosisContent").innerHTML=photos+'<div class="card"><h3>⚪ 判定待ち</h3><p>診断結果はまだ保存されていません。</p><p><b>「評価・概算を編集する」から判定してください。</b></p><p>🟢変化なし　🔴変化あり（悪化）　🔵変化あり（改善）　⚪判定困難</p></div>';return}
+  $("diagnosisContent").innerHTML=photos+'<div class="card"><h3>'+diagnosisBadge(d.change)+'</h3><table class="evalTable"><tr><th>状態</th><td>'+(d.levelText||"－")+'</td></tr><tr><th>前回から</th><td><b>'+diagnosisBadge(d.change)+'</b></td></tr><tr><th>優先度</th><td><b>'+(d.priorityText||"－")+'</b></td></tr><tr><th>職員修繕</th><td>'+(d.staffRepair||"－")+'</td></tr><tr><th>判定根拠</th><td>'+(d.basis||"－")+'</td></tr><tr><th>本体修繕</th><td>'+(d.baseCost||"－")+'</td></tr><tr><th>足場・高所</th><td>'+(d.accessCost||"－")+'</td></tr><tr><th>諸経費</th><td>'+(d.miscCost||"－")+'</td></tr><tr><th>総額概算</th><td><span class="costBig">'+(d.totalCost||"－")+'</span></td></tr></table></div>';
+ }catch(e){$("diagnosisContent").innerHTML='<div class="card"><h3>⚠️ 読み込みエラー</h3><p>評価・概算を編集するボタンから再度開いてください。</p></div>'}
+}
+function stop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("video").srcObject=null;$("video").style.transform="scale(1)";if($("zoomControls"))$("zoomControls").style.display="none"}
+function urlFor(blob){return URL.createObjectURL(blob)}
+
+const planDefs={
+ GARAGE:{count:20,rooms:[
+  ["救急4",5,40,13,30],["笠1",22,40,13,30],["71",47,44,9,18],["61",59,44,9,18],["車両区画",72,30,12,30],["車両区画",87,30,11,30]
+ ],pts:[[1,92,91],[2,97,69],[3,87,69],[4,86,53],[5,96,35],[6,74,90],[7,75,61],[8,75,43],[9,76,18],[10,51,91],[11,50,19],[12,26,91],[13,11,26],[14,1,40],[15,98,15],[16,98,7],[17,5,10],[18,2,79],[19,9,84],[20,61,31]]},
+ "1F":{count:12,rooms:[
+  ["予防倉庫",0,0,8,36],["救急倉庫",8,0,8,36],["トイレ",16,0,8,36],["更衣室",25,0,25,36],["風呂",50,0,9,36],["和室",75,0,8,36],["食堂",83,0,17,36],
+  ["事務所",8,64,25,36],["署長室",33,59,17,41],["仮眠室",50,59,25,37],["消防団",83,36,17,59],["玄関",0,91,33,9]
+ ],pts:[[1,8,86],[2,17,86],[3,25,86],[4,8,77],[5,8,73],[6,17,73],[7,2,82],[8,2,68],[9,2,55],[10,17,27],[11,17,14],[12,17,5]]},
+ "2F":{count:11,rooms:[
+  ["階段",0,0,10,30],["第1会議室",10,0,40,30],["第2会議室",50,0,12,30],["防災本部",62,0,22,30],["消防団本部",84,0,16,30],["和室",10,47,18,14]
+ ],pts:[[1,97,25],[2,90,15],[3,78,25],[4,78,8],[5,71,8],[6,64,17],[7,64,7],[8,38,9],[9,18,9],[10,23,56],[11,5,25]]},
+ "3F":{count:11,rooms:[
+  ["ベランダ",0,0,16,88],["ベランダ",16,0,46,8],["階段",62,0,12,8],["倉庫",16,8,58,12],["講堂",16,20,58,58],["女子トイレ",28,86,26,12],["男子トイレ",54,86,20,12]
+ ],pts:[[1,20,38],[2,71,12],[3,70,4],[4,51,4],[5,18,4],[6,8,40],[7,30,82],[8,69,92],[9,59,92],[10,45,92],[11,22,12]]},
+ RF:{count:5,rooms:[
+  ["屋上",0,0,100,72],["出入口",0,78,36,22],["設備部",52,78,48,22]
+ ],pts:[[1,54,76],[2,45,91],[3,41,76],[4,49,69],[5,82,26]]}
+};
+function renderActualPlan(savedSet){
+ const def=planDefs[area],box=$("simpleMap");box.className="floorPlan";box.innerHTML="";
+ def.rooms.forEach(r=>{const d=document.createElement("div");d.className="planRoom";d.textContent=r[0];d.style.left=r[1]+"%";d.style.top=r[2]+"%";d.style.width=r[3]+"%";d.style.height=r[4]+"%";box.appendChild(d)});
+ def.pts.forEach(p=>{const b=document.createElement("button");b.className="planPoint"+(savedSet.has(p[0])?" hasPhoto":"");b.textContent=p[0];b.style.left=p[1]+"%";b.style.top=p[2]+"%";b.setAttribute("aria-label",names[area]+" 撮影位置 "+String(p[0]).padStart(2,"0"));b.onclick=()=>openCapture(p[0]);box.appendChild(b)})
+}
+async function renderPositions(){
+ const def=planDefs[area];if(!def)return;
+ show("positions");
+ $("areaTitle").textContent=names[area]+"｜撮影位置 01〜"+String(def.count).padStart(2,"0");
+ $("mapAreaName").textContent=names[area]+"｜実配置簡易マップ";
+ const g=$("positionGrid");g.innerHTML="";let saved=0;const savedSet=new Set();
+ for(let p=1;p<=def.count;p++){
+  const rec=await getPhoto(key(area,p));if(rec){saved++;savedSet.add(p)}
+  const b=document.createElement("button");b.className="pos";
+  if(rec){const u=urlFor(rec.blob);b.innerHTML='<img src="'+u+'"><div class="label"><b>撮影位置 '+String(p).padStart(2,"0")+'</b><br><span class="saved">✓ 前回写真あり</span></div>'}
+  else b.innerHTML='<div class="empty">前回写真なし</div><div class="label"><b>撮影位置 '+String(p).padStart(2,"0")+'</b></div>';
+  b.onclick=()=>{cameFromRepairPriority=false;openCapture(p)};g.appendChild(b)
+ }
+ renderActualPlan(savedSet);
+ $("mapProgress").textContent=saved+" / "+def.count;$("mapFill").style.width=(saved/def.count*100)+"%";
+ const lg=document.querySelector(".mapLegend");if(lg)lg.textContent="○ 未撮影　● 緑＝前回写真あり　※ 提供図面をスマホ用に簡略化（縮尺なし）";
+ 
+}
+async function openCapture(p){
+ const pb=$("backToPriorityBtn");if(pb)pb.style.display=cameFromRepairPriority?"block":"none";
+ pos=p;capturedBlob=null;$("review").style.display="none";$("capTitle").textContent=names[area]+"｜撮影位置 "+String(pos).padStart(2,"0");
+ $("overlay").removeAttribute("src");$("overlay").style.display="none";$("opacityWrap").style.display="none";
+ $("previousPhotoDate").textContent="最新写真を読み込み中…";$("guide").textContent="保存されている一番新しい写真を確認しています。";
+ $("status").textContent="最新写真を確認してから、新しく撮影できます。";$("camBtn").style.display="block";$("camBtn").textContent="📷 新しく撮影する";$("shotBtn").style.display="none";
+ show("capture");
+ let rec=null;
+ try{rec=await getPhoto(key(area,pos))}catch(e){}
+ // Ver.4.56: getPhoto() がDB＋7/1＋10/25基準写真から最新を選択する。
+ window.previousInspectionRecord=rec;
+ if(rec){
+   if(previewURL)URL.revokeObjectURL(previewURL);previewURL=urlFor(rec.blob);$("overlay").src=previewURL;$("overlay").style.display="block";$("overlay").style.opacity="1";$("opacityWrap").style.display="block";
+   $("previousPhotoDate").textContent="最新写真："+(rec.inspectionDate||"記録なし");$("guide").textContent="最新写真を表示しています。『新しく撮影する』を押すと、この写真を基準に構図を合わせて撮影できます。";
+ }else{
+   $("previousPhotoDate").textContent="前回点検日：記録なし";$("guide").textContent="この撮影位置には保存写真がありません。新しく撮影してください。";
+ }
+ try{await loadDiagnosticIntoForm()}catch(e){}
+}
+
+
+
+const COST_PUBLIC_DATA={
+ ceiling:{name:"天井材・ボード補修",unit:"sqm",low:3000,high:7000,minLow:30000,minHigh:80000,source:"民間相場を参考にしたアプリ初期値"},
+ crack:{name:"ひび割れ・クラック",unit:"sqm",low:1700,high:2500,minLow:30000,minHigh:80000,source:"ホームプロ等の公開相場"},
+ seal:{name:"シーリング・目地",unit:"m",low:700,high:1500,minLow:30000,minHigh:80000,source:"ホームプロ・リフォームガイド等の公開相場"},
+ waterproof:{name:"防水補修",unit:"job",low:70000,high:300000,minLow:70000,minHigh:300000,source:"リフォームガイド公開相場（小規模例）"},
+ paint:{name:"外壁・塗装",unit:"sqm",low:2000,high:5000,minLow:50000,minHigh:150000,source:"公開相場を参考にしたアプリ初期値"},
+ other:{name:"その他",unit:"job",low:50000,high:200000,minLow:50000,minHigh:200000,source:"参考初期値"}
+};
+function yen(n){return Math.round(n/1000)*1000}
+function rangeText(lo,hi){return yen(lo).toLocaleString("ja-JP")+"～"+yen(hi).toLocaleString("ja-JP")+"円"}
+function updateAiDetailVisibilityV424(){const difficult=true;if($("aiDetailBtn"))$("aiDetailBtn").style.display=difficult?"block":"none";if(!difficult&&$("aiDetailPanel"))$("aiDetailPanel").style.display="none";}
+function buildAiDetailPromptV424(){const prev=window.previousInspectionRecord||{},point=$("capTitle")?.textContent||"現在の点検地点";return `【笠原消防署 庁舎点検・写真比較詳細診断】
+点検地点：${point}
+前回点検日：${prev.inspectionDate||"不明"}
+添付の3枚は同じ撮影位置の「最新」「前回」「最古」です。最新と前回の変化だけでなく、最古から最新までの長期的な変化も評価してください。撮影位置・角度・距離が一致しない場合は共通部分を利用し、撮影条件差を考慮してください。
+1. 必ず最初に「変化なし」「変化あり（悪化）」「変化あり（改善）」のうち最も可能性が高い一次判定を示す。
+2. 確信度を0～100％で示す。
+3. 亀裂・開口・欠損・浮き・剥離・変色・落下痕・部材端部など具体的根拠を示す。
+4. 撮影条件差による誤判定リスクを示す。
+5. どうしても比較不能な部分だけ判定困難とし、写真全体を安易に判定困難にしない。
+6. 危険度Lv.1～5、応急安全措置、修繕優先度A～D、職員修繕可否を示す。
+7. 修繕方法と概算費用。天井・屋根等は高所作業設備費を別建てで含める。`; }
+async function makeCompareImageV424(){
+ try{
+  const history=await allHistory(key(area,pos));
+  const items=history.filter(r=>r.blob).map(r=>({blob:r.blob,date:r.inspectionDate||'日付不明'}));
+  if(capturedBlob){
+   const date=$('inspectionDate')?.value||new Date().toISOString().slice(0,10);
+   items.push({blob:capturedBlob,date});
+  }
+  items.sort((a,b)=>a.date.localeCompare(b.date));
+  if(items.length<3){alert('3枚比較には、同じ撮影位置の異なる時点の写真が3枚以上必要です。現在 '+items.length+'枚です。');return;}
+  const oldest=items[0],previous=items[items.length-2],latest=items[items.length-1];
+  const chosen=[latest,previous,oldest],labels=['最新','前回','最古'];
+  const canvas=document.createElement('canvas');canvas.width=1800;canvas.height=760;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,1800,760);
+  const title=($('capTitle')?.textContent||names[area]+' 撮影位置 '+pos);
+  ctx.fillStyle='#111827';ctx.font='bold 30px sans-serif';ctx.fillText(title+'｜3時点比較',25,45);
+  const load=blob=>new Promise((ok,no)=>{const url=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);ok(im)};im.onerror=()=>{URL.revokeObjectURL(url);no(new Error('写真を読み込めません'))};im.src=url});
+  for(let i=0;i<3;i++){
+   const im=await load(chosen[i].blob),left=20+i*600;
+   ctx.fillStyle='#f1f5f9';ctx.fillRect(left,75,570,625);
+   const scale=Math.min(550/im.width,550/im.height),w=im.width*scale,h=im.height*scale;
+   ctx.drawImage(im,left+(570-w)/2,130+(540-h)/2,w,h);
+   ctx.fillStyle='#111827';ctx.font='bold 27px sans-serif';ctx.fillText(labels[i]+'：'+chosen[i].date,left+10,110);
+  }
+  ctx.font='20px sans-serif';ctx.fillStyle='#475569';ctx.fillText('撮影条件の差に注意して比較してください。',25,742);
+  const link=$('downloadCompareImage');link.href=canvas.toDataURL('image/jpeg',0.88);
+  link.download='庁舎点検_3時点比較_'+area+'_'+String(pos).padStart(2,'0')+'.jpg';
+  link.style.display='inline-block';link.textContent='⬇ 3枚比較画像を保存';
+ }catch(e){alert('比較画像を作成できませんでした：'+e.message)}
+}
+function estimateRepair(){
+ const t=$("repairType").value,d=COST_PUBLIC_DATA[t],q=Math.max(0,Number($("repairQty").value)||0);
+ // Ver.4.30: 天井・屋根等は予算検討時に高所作業費を0円にしない。
+ // 実施工方法を断定せず「足場等の高所作業設備」として概算計上する。
+ const highLocation=/天井|屋根|屋上/.test(($("capTitle")?.textContent||"")+" "+($("repairType")?.options[$("repairType").selectedIndex]?.text||""));
+ if(highLocation && $("heightWork").value==="none"){
+   $("heightWork").value="scaffold";
+   if(Number($("scaffoldArea").value||0)<=0) $("scaffoldArea").value=Math.max(10,Math.ceil(q||10));
+ }
+ let lo=d.low,hi=d.high;
+ if(d.unit!=="job"){lo=Math.max(d.minLow,lo*q);hi=Math.max(d.minHigh,hi*q)}
+ let alo=0,ahi=0,access=$("heightWork").value,sa=Math.max(0,Number($("scaffoldArea").value)||0);
+ if(access==="scaffold"){alo=Math.max(50000,sa*600);ahi=Math.max(120000,sa*1200)}
+ if(access==="lift"){alo=30000;ahi=120000}
+ const subtotalLo=lo+alo,subtotalHi=hi+ahi,mlo=subtotalLo*.05,mhi=subtotalHi*.15,totalLo=subtotalLo+mlo,totalHi=subtotalHi+mhi;
+ const lv=$("conditionLevel"),ch=$("changeState"),pr=$("priority");
+ $("evalLevel").textContent=lv.options[lv.selectedIndex].text;$("evalLevel").className="lv"+lv.value;
+ $("evalChange").textContent=ch.value;
+ const impact=Number($("impactRisk").value),fall=Number($("fallRisk").value);
+ if((Number(lv.value)>=5)||fall>=3||(ch.value==="変化あり（悪化）"&&Number(lv.value)>=4)) pr.value="A";
+ else if(Number(lv.value)>=4||impact>=3||fall>=2) pr.value="B";
+ else if(Number(lv.value)>=3) pr.value="C"; else pr.value="D";
+ $("evalPriority").textContent=pr.options[pr.selectedIndex].text;
+ const special=$("specialWork").value==="asbestos", high=access!=="none";
+ $("staffRepair").textContent=(special||high||Number(lv.value)>=4||fall>=2)?"🔴 業者対応を推奨":"🟢 軽微な範囲は安全確認後に検討";
+ $("diagnosisBasis").textContent="前回："+ch.value+"／状態Lv."+lv.value+"／落下等："+$("fallRisk").options[$("fallRisk").selectedIndex].text+"／影響："+$("impactRisk").options[$("impactRisk").selectedIndex].text;
+ $("baseCost").textContent=rangeText(lo,hi);$("accessCost").textContent=access==="none"?"なし":rangeText(alo,ahi)+(highLocation?"（高所作業設備・概算）":"");
+ $("miscCost").textContent=rangeText(mlo,mhi);
+ $("totalCost").textContent=rangeText(totalLo,totalHi)+($("specialWork").value==="asbestos"?" ＋ 特殊対応費（別途見積）":"");
+ if(db&&area&&pos)saveCurrentDiagnostic().catch(()=>{});
+}
+let cameraZoom=1;let selectedVideoDeviceId=null;
+function applyCameraZoom(){
+ $("video").style.transform="scale("+cameraZoom+")";
+ $("zoomValue").textContent=cameraZoom.toFixed(1)+"×";
+}
+function zoomIn(){cameraZoom=Math.min(3,cameraZoom+0.5);applyCameraZoom()}
+async function zoomOut(){cameraZoom=Math.max(1,Number(cameraZoom||1)-0.5);applyCameraZoom();if($("zoomValue"))$("zoomValue").textContent=cameraZoom.toFixed(1)+"×";$("status").textContent=cameraZoom>1?"ズームアウトしました。":"標準画角 1.0× に戻しました。";}
+async function useWideCamera(){
+ try{
+  if(!navigator.mediaDevices?.enumerateDevices){
+   $("status").textContent="⚠ このブラウザは広角カメラ一覧を取得できません。通常ブラウザで開いてください。";
+   return;
+  }
+  // Permission is normally already granted once camera() has run; labels are more likely to be available.
+  const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
+  const labeled=devices.filter(d=>d.label);
+  const rear=labeled.filter(d=>/back|rear|environment|背面|後面/i.test(d.label));
+  const pool=rear.length?rear:(labeled.length?labeled:devices);
+  const wide=pool.find(d=>/ultra[\s-]?wide|ultrawide|0[\.,]5|wide angle|広角|超広角/i.test(d.label));
+  if(wide){
+   selectedVideoDeviceId=wide.deviceId;
+   facing="environment";
+   await camera();
+   $("zoomValue").textContent="0.5×";
+   $("status").textContent="✓ 超広角カメラへ切り替えました。";
+   return;
+  }
+  // Some Android browsers expose multiple rear cameras but hide meaningful lens labels.
+  if(rear.length>1 || pool.length>1){
+   $("status").textContent="⚠ 複数のカメラは検出しましたが、0.5×相当の超広角を安全に特定できません。";
+  }else{
+   $("status").textContent="⚠ この端末／ブラウザでは0.5×相当の超広角カメラを取得できません。1.0×を使用してください。";
+  }
+ }catch(e){
+  $("status").textContent="⚠ 超広角カメラへの切替に失敗しました。通常ブラウザまたは端末標準カメラをご利用ください。";
+ }
+}
+async function camera(){
+ stop();$("status").textContent="カメラを起動しています…";
+ if(!isSecureContext){$("status").textContent="⚠ HTTPS環境で開いてください。";return}
+ let last;
+ const preferred=selectedVideoDeviceId?{audio:false,video:{deviceId:{exact:selectedVideoDeviceId}}}:{audio:false,video:{facingMode:{ideal:facing}}};
+ for(const c of [preferred,{audio:false,video:{facingMode:{ideal:facing}}},{audio:false,video:true}]){
+  try{stream=await navigator.mediaDevices.getUserMedia(c);$("video").srcObject=stream;await $("video").play();cameraZoom=1;applyCameraZoom();$("zoomControls").style.display="flex";$("status").textContent="② 構図を合わせて「撮影する」を押してください。";$("camBtn").style.display="none";$("shotBtn").style.display="block";return}catch(e){last=e}}
+ $("status").textContent=last?.name==="NotAllowedError"?"⚠ カメラ権限を許可してください。":"⚠ カメラ起動失敗："+(last?.name||"不明")
+}
+function shoot(){
+ const v=$("video"),c=$("canvas");if(!stream||v.readyState<2||!v.videoWidth){$("status").textContent="⚠ カメラ映像の準備ができていません。";return}
+ c.width=v.videoWidth;c.height=v.videoHeight;
+ const ctx=c.getContext("2d"),sw=v.videoWidth/cameraZoom,sh=v.videoHeight/cameraZoom,sx=(v.videoWidth-sw)/2,sy=(v.videoHeight-sh)/2;
+ ctx.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
+ c.toBlob(blob=>{capturedBlob=blob;const cur=urlFor(blob);$("reviewImg").src=cur;$("currentAssessImg").src=cur;
+ if(window.previousInspectionRecord){$("prevAssessImg").src=urlFor(window.previousInspectionRecord.blob);$("prevCompare").style.display="grid";$("changeState").value="判定困難";$("evalChange").textContent="⚪ 判定困難";updateAiDetailVisibilityV424()}else{$("prevCompare").style.display="none";$("changeState").value="初回・比較なし"}
+ $("review").style.display="block";$("status").textContent="✓ 撮影しました。写真を確認して保存してください。";$("shotBtn").style.display="none";stop()},"image/jpeg",.9)
+}
+async function save(){
+ if(!capturedBlob)return;try{await putPhoto(key(area,pos),capturedBlob);$("status").textContent="✓ 保存しました。次回、この写真が前回写真として表示されます。";$("review").style.display="none"}catch(e){$("status").textContent="⚠ 保存できませんでした："+e.name}
+}
+async function renderHistory(){
+ const h=(await allHistory(key(area,pos))).filter(visiblePhotoV460).reverse(),box=$("historyList");$("historyTitle").textContent=names[area]+"｜撮影位置 "+String(pos).padStart(2,"0")+"｜写真履歴";box.innerHTML="";
+ if(!h.length){box.innerHTML='<div class="card">保存された写真履歴はありません。</div>';show("history");return}
+ const makePhotoCard=(r,label,compact=false)=>{
+  const d=document.createElement("div");d.className=compact?"card":"recentPhoto";if(compact)d.style.marginTop="10px";
+  const u=URL.createObjectURL(r.blob);const seeded=(r.importBatch==="past-20260701"||r.baseline===true);
+  d.innerHTML=(compact?'<b>':'<div class="recentDate">')+label+'<br>'+(r.inspectionDate||"記録なし")+(compact?'</b>':'</div>')+'<img style="width:100%;border-radius:12px;margin-top:8px" src="'+u+'"><button type="button" class="danger individualPhotoDelete" style="margin-top:8px">🗑 この写真1枚だけ削除</button>';
+  d.querySelector('.individualPhotoDelete').onclick=async()=>{
+   if(!confirm((r.inspectionDate||'この日')+' の写真1枚だけを削除しますか？\n※同じ地点の他の写真・点検結果は削除しません。'))return;
+   await deleteHistoryRecordById(r.id);
+   if(seeded){const a=JSON.parse(localStorage.getItem('deletedSeedPhotos')||'[]'),fp=r.location+'|'+(r.inspectionDate||'');if(!a.includes(fp))a.push(fp);localStorage.setItem('deletedSeedPhotos',JSON.stringify(a));}
+   if(r.importBatch==="past-20260701"){const a=JSON.parse(localStorage.getItem('past20260701DeletedLocations')||'[]');if(!a.includes(r.location))a.push(r.location);localStorage.setItem('past20260701DeletedLocations',JSON.stringify(a));}
+   URL.revokeObjectURL(u);await renderHistory();await updatePreviousInspection();
+  };
+  return d;
+ };
+ const recent=h.slice(0,2),cmp=document.createElement("div");cmp.className="recentCompare";
+ recent.forEach((r,i)=>{const label=recent.length>1?(i===0?"一番新しい写真":"2番目に新しい写真"):"一番新しい写真";cmp.appendChild(makePhotoCard(r,label,false))});box.appendChild(cmp);
+ const dg=document.createElement("button");dg.className="primary";dg.textContent="📊 この位置の診断結果を見る";dg.onclick=showDiagnosis;box.appendChild(dg);
+ if(h.length>2){const b=document.createElement("button");b.className="secondary";b.textContent="▼ さらに過去の写真を見る（"+(h.length-2)+"枚）";const w=document.createElement("div");w.style.display="none";h.slice(2).forEach(r=>w.appendChild(makePhotoCard(r,"過去",true)));b.onclick=()=>{const o=w.style.display==='block';w.style.display=o?'none':'block';b.textContent=(o?'▼':'▲')+' さらに過去の写真を見る（'+(h.length-2)+'枚）'};box.appendChild(b);box.appendChild(w)}show("history")}
+
+
+let audioCtx=null;
+function buttonSound(){
+ try{
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type="sine";o.frequency.setValueAtTime(760,audioCtx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(980,audioCtx.currentTime+.055);
+  g.gain.setValueAtTime(.0001,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.16,audioCtx.currentTime+.008);
+  g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.085);
+  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.09);
+ }catch(e){}
+}
+document.addEventListener("click",e=>{if(e.target.closest("button"))buttonSound()});
+$("welcomeStartBtn").onclick=openSetup447;$("backWelcome").onclick=goHome;$("homeBtn").onclick=goHome;
+function inspectorOptions(selected,second=false){
+ const a=["大山　竜也","山田　常晶","長谷川　豊"];
+ localStorage.setItem("kasaharaInspectors",JSON.stringify(a));
+ const blank='<option value="">'+(second?"なし":"")+'</option>';
+ return blank+a.map(n=>'<option value="'+n+'"'+(n===selected?' selected':'')+'>'+n+'</option>').join("")
+}
+function loadInspectors(){
+ const last1=localStorage.getItem("kasaharaInspector1")||"";
+ const last2=localStorage.getItem("kasaharaInspector2")||"";
+ $("inspectorSelect1").innerHTML=inspectorOptions(last1,false);
+ $("inspectorSelect2").innerHTML=inspectorOptions(last2,true);
+ $("inspectorSelect1").value=["大山　竜也","山田　常晶","長谷川　豊"].includes(last1)?last1:"";
+ $("inspectorSelect2").value=["大山　竜也","山田　常晶","長谷川　豊"].includes(last2)?last2:"";
+}
+function addInspector(){
+ const n=$("newInspector").value.trim();if(!n)return;
+ let a;try{a=JSON.parse(localStorage.getItem("kasaharaInspectors")||"[]")}catch(e){a=[]}
+ if(!a.includes(n))a.push(n);localStorage.setItem("kasaharaInspectors",JSON.stringify(a));$("newInspector").value="";loadInspectors();$("inspectorSelect2").value=n
+}
+async function updatePreviousInspection(){
+ const el=$("previousInspection");
+ if(!el)return;
+ el.textContent="前回点検日：確認中";
+ try{
+  if(!db)await openDB();
+  const cur=$("inspectionDate")?.value||"";
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(cur)){el.textContent="前回点検日：点検日を選択してください";return;}
+  const readAll=(store)=>new Promise((ok,no)=>{
+   const r=db.transaction(store,"readonly").objectStore(store).getAll();
+   r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error);
+  });
+  const [photos,records]=await Promise.all([readAll("history"),readAll("inspections")]);
+  // 点検日と写真撮影日は同一。保存済みの写真日付と点検実施記録の両方を参照する。
+  // 今回の日付より前だけを候補にし、当日の写真は前回に含めない。
+  const dates=new Set();
+  for(const x of photos){
+   const date=String(x.inspectionDate||"").slice(0,10);
+   if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&date<cur&&visiblePhotoV460(x))dates.add(date);
+  }
+  for(const x of records){
+   const date=String(x.date||"").slice(0,10);
+   if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&date<cur&&x.status!=="draft")dates.add(date);
+  }
+  const prev=[...dates].sort().pop()||"";
+  el.textContent="前回点検日："+(prev||"記録なし");
+ }catch(e){
+  console.warn("前回点検日の取得失敗",e);
+  el.textContent="前回点検日：読込エラー（記録なしではありません）";
+ }
+}
+$("addInspectorBtn").onclick=addInspector;$("inspectionDate").onchange=updatePreviousInspection;
+$("startBtn").onclick=openAreas447;
+$("mapViewBtn").onclick=()=>{$("mapView").style.display="block";$("listView").style.display="none";$("mapViewBtn").className="primary";$("listViewBtn").className="secondary";$("listViewBtn").style.marginTop="0"};
+$("listViewBtn").onclick=()=>{$("mapView").style.display="none";$("listView").style.display="block";$("listViewBtn").className="primary";$("mapViewBtn").className="secondary";$("mapViewBtn").style.marginTop="0"};
+
+async function buildInspectionSummary(){const ks=["GARAGE","1F","2F","3F","RF"],photos=[];for(const a of ks){for(let p=1;p<=planDefs[a].count;p++){const h=await allHistory(key(a,p));h.filter(x=>x.inspectionDate===window.currentInspectionDate).forEach(x=>photos.push({area:a,position:p,capturedAt:x.capturedAt||"",inspector:x.inspector||window.currentInspector||""}))}}return photos}
+
+async function getSavedInspections(){
+ if(!db)await openDB();
+ return await new Promise((ok,no)=>{const tx=db.transaction("inspections","readonly"),r=tx.objectStore("inspections").getAll();r.onsuccess=()=>ok((r.result||[]).sort((a,b)=>String(b.date).localeCompare(String(a.date))));r.onerror=()=>no(r.error)})
+}
+async function renderSavedInspections(){
+ const box=$("savedInspectionList"),rows=await getSavedInspections();box.innerHTML="";
+ if(!rows.length){box.innerHTML='<div class="muted">保存済みの点検記録はありません。</div>';return}
+ rows.forEach(r=>{
+  const row=document.createElement("div");row.className="savedRec";
+  const info=document.createElement("div");info.className="savedRecInfo";
+  info.innerHTML='<b>'+r.date+'</b>　'+(r.status==='draft'?'<span style="color:#b45309">🟠途中</span>':'<span style="color:#15803d">🟢完了</span>')+'<br>'+(r.inspectors||"点検者未記録")+'　写真 '+(r.photoCount||0)+'枚'+(r.savedAt?'<br><small>最終保存 '+new Date(r.savedAt).toLocaleString('ja-JP')+'</small>':'');
+  const del=document.createElement("button");del.type="button";del.className="deleteRec";del.textContent="削除";
+  del.onclick=async()=>{if(!confirm(r.date+" の点検記録を削除しますか？\\n※写真履歴は削除しません。"))return;await deleteInspectionRecord(r.id);await renderSavedInspections();if(window.currentInspectionDate===r.date)$("inspectionSaveStatus").textContent="未保存";alert("点検記録を削除しました。")};
+  row.append(info,del);box.appendChild(row)
+ })
+}
+async function deleteInspectionRecord(id){
+ if(!db)await openDB();
+ return await new Promise((ok,no)=>{const tx=db.transaction("inspections","readwrite");tx.objectStore("inspections").delete(id);tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error)})
+}
+async function saveInspectionRecord(status="complete"){
+ if(!db)await openDB();
+ if(!window.currentInspectionDate){alert("点検を開始してから保存してください。");return}
+ const photos=await buildInspectionSummary(),n1=$("inspectorSelect1").value||"",n2=$("inspectorSelect2").value||"";
+ const rec={id:window.currentInspectionDate,date:window.currentInspectionDate,inspector1:n1,inspector2:n2,inspectors:n2?n1+"・"+n2:n1,savedAt:new Date().toISOString(),photoCount:photos.length,photos,status};
+ try{
+  await new Promise((ok,no)=>{const tx=db.transaction("inspections","readwrite");tx.objectStore("inspections").put(rec);tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error)});
+  if(status==="draft"){
+   $("inspectionSaveStatus").textContent="🟠 途中保存済み："+rec.date+"　写真 "+rec.photoCount+"枚";
+   alert("途中保存しました。\n写真："+rec.photoCount+"枚\n後から同じ点検日で再開できます。");
+  }else{
+   $("inspectionSaveStatus").textContent="🟢 点検完了："+rec.date+"　写真 "+rec.photoCount+"枚";
+   await updatePreviousInspection();
+   alert("点検完了として保存しました。\n写真："+rec.photoCount+"枚");
+  }
+ }catch(e){alert("点検記録を保存できませんでした。")}
+}
+document.addEventListener("click",(ev)=>{const btn=ev.target.closest("[data-priority-location]");if(!btn)return;ev.preventDefault();ev.stopPropagation();openPriorityLocation445(btn.getAttribute("data-priority-location"));});
+if($("repairPriorityBtn"))$("repairPriorityBtn").onclick=renderRepairPriority438;if($("refreshPriorityBtn"))$("refreshPriorityBtn").onclick=renderRepairPriority438;if($("backPriorityAreas"))$("backPriorityAreas").onclick=()=>show("areas");if($("copyPriorityPromptBtn"))$("copyPriorityPromptBtn").onclick=async()=>{const t=$("priorityAiPrompt").value;try{await navigator.clipboard.writeText(t);alert("優先順位分析プロンプトをコピーしました。")}catch(e){$("priorityAiPrompt").select()}};if($("openPriorityChatGptBtn"))$("openPriorityChatGptBtn").onclick=()=>{const t=$("priorityAiPrompt").value;navigator.clipboard?.writeText(t).catch(()=>{});window.open("https://chatgpt.com/","_blank","noopener")};
+document.querySelectorAll("[data-area]").forEach(b=>b.onclick=()=>{area=b.dataset.area;renderPositions()});
+$("backAreas").onclick=()=>show("areas");$("backPositions").onclick=()=>{stop();cameFromRepairPriority=false;renderPositions()};if($("backToPriorityBtn"))$("backToPriorityBtn").onclick=()=>{stop();cameFromRepairPriority=false;renderRepairPriority438()};
+$("camBtn").onclick=camera;
+$("shotBtn").onclick=shoot;
+
+
+if($("zoomOutBtn"))$("zoomOutBtn").onclick=zoomOut;
+if($("zoomInBtn"))$("zoomInBtn").onclick=zoomIn;$("estimateBtn").onclick=()=>{estimateRepair();updateAiDetailVisibilityV424();saveCurrentDiagnostic().catch(()=>{})};if($("changeState"))$("changeState").onchange=updateAiDetailVisibilityV424;if($("aiDetailBtn"))$("aiDetailBtn").onclick=()=>{$("aiDetailPanel").style.display="block";$("aiDetailPrompt").value=buildAiDetailPromptV424()};if($("openChatGptBtn"))$("openChatGptBtn").onclick=()=>{const t=$("aiDetailPrompt").value||buildAiDetailPromptV424();navigator.clipboard?.writeText(t).catch(()=>{});window.open("https://chatgpt.com/","_blank","noopener")};if($("copyAiPromptBtn"))$("copyAiPromptBtn").onclick=async()=>{const t=$("aiDetailPrompt").value||buildAiDetailPromptV424();try{await navigator.clipboard.writeText(t);alert("AI診断依頼文をコピーしました。")}catch(e){$("aiDetailPrompt").value=t;$("aiDetailPrompt").select()}};if($("makeCompareImageBtn"))$("makeCompareImageBtn").onclick=makeCompareImageV424;$("diagnosisBtn").onclick=showDiagnosis;$("editDiagnosisBtn").onclick=async()=>{await openCapture(pos);$("review").style.display="block";const h=(await allHistory(key(area,pos))).filter(visiblePhotoV460);if(h.length){const cur=h[h.length-1];$("reviewImg").src=urlFor(cur.blob);$("currentAssessImg").src=urlFor(cur.blob);if(h.length>1){$("prevAssessImg").src=urlFor(h[h.length-2].blob);$("prevCompare").style.display="grid"}}};$("backDiagnosisPositions").onclick=()=>show("positions");$("switchBtn").onclick=()=>{selectedVideoDeviceId=null;facing=facing==="environment"?"user":"environment";camera()};
+$("opacity").oninput=e=>$("overlay").style.opacity=e.target.value/100;$("retryBtn").onclick=()=>{$("review").style.display="none";$("camBtn").style.display="none";$("shotBtn").style.display="none";camera()};
+function goBackOneV456(){
+ stop();
+ const st=window.__kasaharaNavStack||[];const prev=st.pop();
+ if(!prev){goHome();return}
+ area=prev.area||area;pos=Number(prev.pos)||0;cameFromRepairPriority=!!prev.cameFromRepairPriority;
+ show(prev.screen||"welcome",true);
+ if(prev.screen==="positions"&&area){try{renderPositions()}catch(e){}}
+ if(prev.screen==="repairPriority"){try{renderRepairPriorityV439()}catch(e){}}
+}
+const backV456=$("backBtnV456");if(backV456)backV456.onclick=goBackOneV456;
+$("saveBtn").onclick=save;$("historyBtn").onclick=renderHistory;$("backCapture").onclick=()=>show("capture");window.addEventListener("pagehide",stop);
+function blobToDataURL420(blob){return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(blob)})}
+function dataURLToBlob420(x){const a=x.split(","),m=(a[0].match(/data:(.*?);base64/)||[])[1]||"image/jpeg",b=atob(a[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:m})}
+async function exportPublicInspectionData(){
+ try{if(!db)await openDB();
+ const getAll=n=>new Promise((ok,no)=>{const r=db.transaction(n,"readonly").objectStore(n).getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error)});
+ const history=await getAll("history"),inspections=await getAll("inspections"),diagnostics=await getAll("diagnostics"),hh=[];
+ for(const x of history)hh.push({...x,blob:x.blob?await blobToDataURL420(x.blob):null});
+ const pack={schema:"kasahara-facility-public-data-v1",exportedAt:new Date().toISOString(),inspectors:["","大山　竜也","山田　常晶","長谷川　豊"],history:hh,inspections,diagnostics};
+ const b=new Blob([JSON.stringify(pack,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kasahara_facility_public_data_"+new Date().toISOString().slice(0,10)+".json";a.click();
+ $("publicDataStatus").textContent="書き出し完了。11月12日写真："+hh.filter(x=>x.inspectionDate==="2026-11-12").length+"件";
+ }catch(e){$("publicDataStatus").textContent="書き出し失敗："+e.message}}
+async function importPublicInspectionData(){
+ try{const f=$("importPublicDataFile").files[0];if(!f){alert("JSONファイルを選択してください。");return}const pack=JSON.parse(await f.text());if(pack.schema!=="kasahara-facility-public-data-v1")throw new Error("対応外データ");
+ if(!db)await openDB();const tx=db.transaction(["history","inspections","diagnostics"],"readwrite"),hs=tx.objectStore("history"),is=tx.objectStore("inspections"),ds=tx.objectStore("diagnostics");
+ for(const x of pack.history||[]){const y={...x};delete y.id;if(typeof y.blob==="string"&&y.blob.startsWith("data:"))y.blob=dataURLToBlob420(y.blob);hs.add(y)}for(const x of pack.inspections||[])is.put(x);for(const x of pack.diagnostics||[])ds.put(x);
+ await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});$("publicDataStatus").textContent="読み込み完了。11月12日写真："+(pack.history||[]).filter(x=>x.inspectionDate==="2026-11-12").length+"件";await updatePreviousInspection();
+ }catch(e){$("publicDataStatus").textContent="読み込み失敗："+e.message}}
+if($("deletePast20260701Btn"))$("deletePast20260701Btn").onclick=deletePast20260701All;
+const td=new Date();$("inspectionDate").value=[td.getFullYear(),String(td.getMonth()+1).padStart(2,"0"),String(td.getDate()).padStart(2,"0")].join("-");loadInspectors();if($("exportPublicDataBtn"))$("exportPublicDataBtn").onclick=exportPublicInspectionData;if($("importPublicDataBtn"))$("importPublicDataBtn").onclick=importPublicInspectionData;
+document.addEventListener("click",async function(e){
+ const draft=e.target.closest("#saveDraftBtn");
+ if(draft){e.preventDefault();e.stopPropagation();await saveInspectionRecord("draft");const box=$("savedInspectionList");if(box&&box.style.display!=="none")await renderSavedInspections();return}
+ const save=e.target.closest("#saveInspectionBtn");
+ if(save){e.preventDefault();e.stopPropagation();await saveInspectionRecord("complete");const box=$("savedInspectionList");if(box&&box.style.display!=="none")await renderSavedInspections();return}
+ const manage=e.target.closest("#manageInspectionBtn");
+ if(manage){e.preventDefault();e.stopPropagation();const box=$("savedInspectionList");if(!box)return;const open=box.style.display==="none"||getComputedStyle(box).display==="none";box.style.display=open?"block":"none";manage.textContent=open?"▲ 保存済み点検記録を閉じる":"📚 保存済み点検記録を確認・削除";if(open)await renderSavedInspections();return}
+});
+
+
+
+
+// Ver.4.79 GitHub browser upload compatible: 7 monthly files, each below 25 MB.
+const ARCHIVE_KEYS_V473=['0701','0724','0808','0909','1008','1025','1121'];
+let archivePackPromiseV473=null;
+async function loadArchivePackV473(){
+ if(!archivePackPromiseV473){
+  archivePackPromiseV473=Promise.all(ARCHIVE_KEYS_V473.map(async key=>{
+   const r=await fetch('./photos-'+key+'.json',{cache:'no-store'});
+   if(!r.ok)throw Error('写真ファイル photos-'+key+'.json を取得できません ('+r.status+')');
+   const data=await r.json();
+   if(!Array.isArray(data[key]))throw Error('写真ファイル photos-'+key+'.json の形式が不正です');
+   return [key,data[key]];
+  })).then(parts=>Object.fromEntries(parts)).catch(e=>{archivePackPromiseV473=null;throw e});
+ }
+ return archivePackPromiseV473;
+}
+
+
+async function fetchArchiveResponseV473(){
+ const pack=await loadArchivePackV473();
+ return {ok:true,json:async()=>pack};
+}
+
+async function showNov21ArchiveV467(){
+ const win=window.open('','_blank');
+ if(!win){alert('ポップアップを許可してから再度お試しください');return;}
+ try{
+  const r=await fetchArchiveResponseV473();
+  if(!r.ok)throw Error('写真データを取得できません');
+  const list=(await r.json())['1121'];
+  const doc=win.document;doc.title='11月21日 点検写真56枚';
+  doc.body.style.cssText='font-family:sans-serif;background:#f1f5f9;color:#172033;padding:16px';
+  const title=doc.createElement('h2');title.textContent='2026年11月21日 点検写真（56枚）';doc.body.append(title);
+  const grid=doc.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px';doc.body.append(grid);
+  for(const p of list){const card=doc.createElement('div');card.style.cssText='background:white;padding:10px;border-radius:8px';const img=doc.createElement('img');img.src='data:image/jpeg;base64,'+p.image;img.style.cssText='width:100%;height:190px;object-fit:contain';const t=doc.createElement('div');t.textContent=p.area+' / '+(p.position||'位置未確定');card.append(img,t);grid.append(card)}
+ }catch(e){alert('写真一覧を表示できません: '+e.message)}
+}
+
+async function importJuly1IntoHistoryV464(){
+  if(!db)return;
+  const response=await fetchArchiveResponseV473();
+  if(!response.ok)throw new Error('7月1日写真一覧の読み込みに失敗');
+  const data={photos:(await response.json())['0701']};
+  const req=db.transaction('history','readonly').objectStore('history').getAll();
+  const all=await new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result||[]);req.onerror=()=>no(req.error)});
+  const existing=new Set(all.filter(x=>x.inspectionDate==='2026-07-01').map(x=>x.location));
+  let added=0;
+  for(const photo of data.photos){
+    if(!photo.autoRegister || !photo.position || photo.area==='1F')continue;
+    const location=photo.area+'-'+String(photo.position).padStart(2,'0');
+    if(existing.has(location))continue;
+    const blob=await (await fetch('data:image/jpeg;base64,'+photo.image)).blob();
+    await new Promise((ok,no)=>{
+      const r=db.transaction('history','readwrite').objectStore('history').add({
+        location,blob,inspectionDate:'2026-07-01',inspector:'7月1日Excel',
+        capturedAt:'2026-07-01T09:00:00+09:00',importBatch:'v464-20260701',
+        source:'日常点検結果状況７月１日（写真）(3).xlsx'});
+      r.onsuccess=ok;r.onerror=()=>no(r.error);
+    });
+    existing.add(location);added++;
+  }
+  console.info('7月1日写真追加',added,'件');
+}
+
+async function importNov21IntoHistoryV463(){
+  if(!db)return;
+  const response=await fetchArchiveResponseV473();
+  if(!response.ok)throw new Error('11月21日写真一覧の読み込みに失敗');
+  const data={photos:(await response.json())['1121']};
+  const candidates=data.photos.filter(p=>p.autoRegister && p.position && p.area!=='1F');
+  const txRead=db.transaction('history','readonly');
+  const req=txRead.objectStore('history').getAll();
+  const current=await new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result||[]);req.onerror=()=>no(req.error)});
+  const existing=new Set(current.filter(r=>r.inspectionDate==='2026-11-21').map(r=>r.location));
+  let added=0;
+  for(const p of candidates){
+    const loc=p.area+'-'+String(p.position).padStart(2,'0');
+    if(existing.has(loc))continue;
+    const blob=await (await fetch('data:image/jpeg;base64,'+p.image)).blob();
+    await new Promise((ok,no)=>{
+      const r=db.transaction('history','readwrite').objectStore('history').add({
+        location:loc,blob,inspectionDate:'2026-11-21',inspector:'11月21日Excel',
+        capturedAt:'2026-11-21T09:00:00+09:00',importBatch:'v463-20261121',
+        source:'コピー11月21日常点検結果状況（写真）(1).xlsx'});
+      r.onsuccess=ok;r.onerror=()=>no(r.error);
+    });
+    existing.add(loc);added++;
+  }
+  console.info('11月21日写真登録',added,'件追加');
+}
+
+
+async function importOct25IntoHistoryV468(){
+  if(!db)return;
+  const response=await fetchArchiveResponseV473();
+  if(!response.ok)throw new Error('10月25日写真一覧の読み込みに失敗');
+  const photos=(await response.json())['1025']||[];
+  const req=db.transaction('history','readonly').objectStore('history').getAll();
+  const all=await new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result||[]);req.onerror=()=>no(req.error)});
+  const existing=new Set(all.filter(x=>x.inspectionDate==='2026-10-25').map(x=>x.location));
+  let added=0;
+  for(const p of photos){
+    if(!p.autoRegister || !p.position || p.area==='1F')continue;
+    const location=p.area+'-'+String(p.position).padStart(2,'0');
+    if(existing.has(location))continue;
+    const blob=await (await fetch('data:image/jpeg;base64,'+p.image)).blob();
+    await new Promise((ok,no)=>{
+      const r=db.transaction('history','readwrite').objectStore('history').add({
+        location,blob,inspectionDate:'2026-10-25',inspector:'10月25日Excel',
+        capturedAt:'2026-10-25T09:00:00+09:00',importBatch:'v468-20261025',
+        source:'コピー10月25日常点検結果状況（写真）(2).xlsx'});
+      r.onsuccess=ok;r.onerror=()=>no(r.error);
+    });
+    existing.add(location);added++;
+  }
+  console.info('10月25日写真登録',added,'件追加');
+}
+
+
+async function importOct08IntoHistoryV469(){
+  if(!db)return;
+  const response=await fetchArchiveResponseV473();
+  if(!response.ok)throw new Error('10月8日写真一覧の読み込みに失敗');
+  const photos=(await response.json())['1008']||[];
+  const req=db.transaction('history','readonly').objectStore('history').getAll();
+  const all=await new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result||[]);req.onerror=()=>no(req.error)});
+  const existing=new Set(all.filter(x=>x.inspectionDate==='2026-10-08').map(x=>x.location));
+  let added=0;
+  for(const p of photos){
+    if(!p.autoRegister || !p.position || p.area==='1F')continue;
+    const location=p.area+'-'+String(p.position).padStart(2,'0');
+    if(existing.has(location))continue;
+    const bytes=Uint8Array.from(atob(p.image),c=>c.charCodeAt(0));
+    const blob=new Blob([bytes],{type:'image/jpeg'});
+    await new Promise((ok,no)=>{
+      const r=db.transaction('history','readwrite').objectStore('history').add({
+        location,blob,inspectionDate:'2026-10-08',inspector:'10月8日Excel',
+        capturedAt:'2026-10-08T09:00:00+09:00',importBatch:'v469-20261008',
+        source:'10月8日常点検結果状況（写真）(1).xlsx'});
+      r.onsuccess=ok;r.onerror=()=>no(r.error);
+    });
+    existing.add(location);added++;
+  }
+  console.info('10月8日写真登録',added,'件追加');
+}
+
+
+async function importAdditionalMonthlyPhotosV470(){
+  if(!db)return;
+  const response=await fetchArchiveResponseV473();
+  if(!response.ok)throw new Error('追加月の写真データを読み込めません');
+  const pack=await response.json();
+  const req=db.transaction('history','readonly').objectStore('history').getAll();
+  const all=await new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result||[]);req.onerror=()=>no(req.error)});
+  const batches=[['0724','2026-07-24'],['0808','2026-08-08'],['0909','2026-09-09']];
+  for(const [key,date] of batches){
+    const existing=new Set(all.filter(x=>x.inspectionDate===date).map(x=>x.location));
+    let added=0;
+    for(const p of pack[key]||[]){
+      if(!p.autoRegister || !p.position || p.area==='1F')continue;
+      const location=p.area+'-'+String(p.position).padStart(2,'0');
+      if(existing.has(location))continue;
+      const bytes=Uint8Array.from(atob(p.image),c=>c.charCodeAt(0));
+      const blob=new Blob([bytes],{type:'image/jpeg'});
+      await new Promise((ok,no)=>{
+        const r=db.transaction('history','readwrite').objectStore('history').add({
+          location,blob,inspectionDate:date,inspector:'過去Excel取込',
+          capturedAt:date+'T09:00:00+09:00',importBatch:'v470-'+key,
+          source:'月次点検Excel'});
+        r.onsuccess=ok;r.onerror=()=>no(r.error);
+      });
+      existing.add(location);added++;
+    }
+    console.info(date+' 写真追加',added,'件');
+  }
+}
+
+async function initializeStorageWithRetry(){
+ let lastError=null;
+ for(let attempt=1;attempt<=3;attempt++){
+  try{
+   await openDB();
+   await importNov21IntoHistoryV463();
+   await importJuly1IntoHistoryV464();
+   await importOct25IntoHistoryV468();
+   await importOct08IntoHistoryV469();
+   await importAdditionalMonthlyPhotosV470();
+   await updatePreviousInspection();
+   document.body.classList.remove("storageUnavailable");
+   return true;
+  }catch(e){lastError=e;db=null;await new Promise(r=>setTimeout(r,250*attempt));}
+ }
+ console.warn("保存機能の初期化に失敗しました。画面表示は継続します。",lastError);
+ document.body.classList.add("storageUnavailable");
+ return false;
+}
+initializeStorageWithRetry();
+})();
+// Ver.4.79 fallback navigation: remains active even if optional feature initialization fails.
+document.addEventListener("click",function(e){
+ const w=e.target.closest&&e.target.closest("#welcomeStartBtn");if(w){e.preventDefault();if(typeof openSetup447==="function")openSetup447();return}
+ const st=e.target.closest&&e.target.closest("#startBtn");if(st){e.preventDefault();if(typeof openAreas447==="function")openAreas447();return}
+},true);
+
+document.addEventListener("click",function(e){
+ const b=e.target.closest&&e.target.closest("#diagnosisBtn,.historyDiagnosisBtn");
+ if(!b)return;e.preventDefault();showDiagnosis();
+});
+
+function diag411Key(){return "facility_diag_v411_"+key(area,pos)}
+function diag411Badge(v){
+ if(v==="変化あり（悪化）")return "🔴 変化あり（悪化）";
+ if(v==="変化あり（改善）")return "🔵 変化あり（改善）";
+ if(v==="変化なし")return "🟢 変化なし";
+ return "⚪ 判定困難";
+}
+function diag411Priority(level,fall,impact,change){
+ level=+level;fall=+fall;impact=+impact;
+ if(level>=5||fall>=3||(change==="変化あり（悪化）"&&level>=4))return "A：最優先・早期対応";
+ if(level>=4||fall>=2||impact>=3||change==="変化あり（悪化）")return "B：優先対応";
+ if(level>=3||impact>=2)return "C：計画修繕";
+ return "D：経過観察";
+}
+function diag411Cost(repair,scale,height,special){
+ const base={minor:[1,5],board:[8,25],crack:[3,12],water:[10,40],paint:[5,20],other:[5,20]}[repair]||[5,20];
+ const mult={1:1,2:2,3:4}[scale]||1;
+ let lo=base[0]*mult,hi=base[1]*mult;
+ if(+height===1){lo+=2;hi+=8}
+ if(+height===2){lo+=10;hi+=35}
+ let txt=lo+"～"+hi+"万円程度";
+ if(+special===1)txt+=" ＋ 特殊対応費（別途見積）";
+ return txt;
+}
+function diag411Collect(){
+ const change=$("diag411Change").value,level=$("diag411Level").value,fall=$("diag411Fall").value,impact=$("diag411Impact").value;
+ const repair=$("diag411Repair").value,scale=$("diag411Scale").value,height=$("diag411Height").value,special=$("diag411Special").value;
+ const danger=Math.max(+level,+fall>=3?5:+fall>=2?4:1,+impact>=3?4:1);
+ const priority=diag411Priority(level,fall,impact,change);
+ const cost=diag411Cost(repair,scale,height,special);
+ const staff=(+special===1||+height===2||+fall>=2||+level>=4)?"🔴 業者対応を推奨":"🟢 安全確認後、軽微な範囲のみ検討";
+ return {change,level,fall,impact,repair,scale,height,special,reason:$("diag411Reason").value.trim(),danger,priority,cost,staff,updatedAt:new Date().toISOString()}
+}
+function diag411Render(d){
+ $("diag411Result").style.display="block";
+ $("diag411ChangeResult").textContent=diag411Badge(d.change);
+ $("diag411LevelResult").textContent="Lv."+d.level+" / 5";
+ $("diag411DangerResult").textContent=d.danger+" / 5";
+ $("diag411PriorityResult").textContent=d.priority;
+ $("diag411CostResult").textContent=d.cost;
+ $("diag411StaffResult").textContent=d.staff;
+ $("diag411ReasonResult").textContent=d.reason||"未記載";
+}
+function diag411LoadForm(d){
+ if(!d)return;
+ ["Change","Level","Fall","Impact","Repair","Scale","Height","Special"].forEach(n=>{
+  const id="diag411"+n,k=n.charAt(0).toLowerCase()+n.slice(1);
+  if($(id)&&d[k]!==undefined)$(id).value=d[k];
+ });
+ $("diag411Reason").value=d.reason||"";
+ document.querySelectorAll(".change411 button").forEach(b=>b.classList.toggle("selected",b.dataset.change===d.change));
+ diag411Render(d);
+}
+async function openDiagnosis411(){
+ stop();
+ show("diagnosisV411");
+ $("diag411Title").textContent="📊 "+(names[area]||area)+"｜撮影位置 "+String(pos).padStart(2,"0")+" の診断";
+ $("diag411PrevImg").removeAttribute("src");$("diag411CurImg").removeAttribute("src");
+ $("diag411PrevNone").textContent="";$("diag411CurNone").textContent="";
+ $("diag411PrevDate").textContent="2026/07/01";
+ $("diag411CurDate").textContent=$("inspectionDate")?.value||new Date().toLocaleDateString("ja-JP");
+ try{
+  if(!db)await openDB();
+  const h=(await allHistory(key(area,pos))).filter(visiblePhotoV460);
+  const cur=h.length?h[h.length-1]:null,prev=h.length>1?h[h.length-2]:null;
+  if(prev){$("diag411PrevImg").src=urlFor(prev.blob);$("diag411PrevDate").textContent=prev.inspectionDate||"前回"}
+  else{$("diag411PrevImg").style.display="none";$("diag411PrevNone").textContent="前回写真を確認できません。"}
+  if(cur){$("diag411CurImg").src=urlFor(cur.blob);$("diag411CurImg").style.display="block";$("diag411CurDate").textContent=cur.inspectionDate||"今回"}
+  else{$("diag411CurImg").style.display="none";$("diag411CurNone").textContent="今回写真はまだありません。"}
+ }catch(e){}
+ let d=null;try{d=JSON.parse(localStorage.getItem(diag411Key())||"null")}catch(e){}
+ if(d)diag411LoadForm(d);else{
+  $("diag411Change").value="判定困難";
+  document.querySelectorAll(".change411 button").forEach(b=>b.classList.toggle("selected",b.dataset.change==="判定困難"));
+  $("diag411Result").style.display="none";
+ }
+}
+document.addEventListener("click",function(e){
+ const ch=e.target.closest&&e.target.closest(".change411 button");
+ if(ch){e.preventDefault();$("diag411Change").value=ch.dataset.change;document.querySelectorAll(".change411 button").forEach(b=>b.classList.toggle("selected",b===ch));return}
+ const d=null; // Ver.4.30: diagnosis buttons use direct onclick modal
+ const calc=e.target.closest&&e.target.closest("#diag411Calc");
+ if(calc){e.preventDefault();const data=diag411Collect();localStorage.setItem(diag411Key(),JSON.stringify(data));diag411Render(data);return}
+ if(e.target.closest&&e.target.closest("#diag411BackCapture")){e.preventDefault();show("capture");return}
+ if(e.target.closest&&e.target.closest("#diag411BackPositions")){e.preventDefault();show("positions");return}
+},true);
+
+function closeDirectDiagnosis(){
+ const m=document.getElementById("diagDirectModal");if(m)m.style.display="none";
+}
+function esc413(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function openDirectDiagnosis(){
+ const m=document.getElementById("diagDirectModal"),body=document.getElementById("diagDirectBody"),title=document.getElementById("diagDirectTitle");
+ if(!m||!body)return;
+ m.style.display="block";document.body.scrollTop=0;document.documentElement.scrollTop=0;
+ title.textContent="📊 "+((typeof names!=="undefined"&&names[area])||area||"点検位置")+"｜撮影位置 "+String(pos||"").padStart(2,"0");
+ body.innerHTML='<div class="card"><b>診断結果を読み込んでいます…</b></div>';
+ let h=[];
+ try{if(!db)await openDB();h=(await allHistory(key(area,pos))).filter(visiblePhotoV460)}catch(e){}
+ const cur=h.length?h[h.length-1]:null,prev=h.length>1?h[h.length-2]:null;
+ let d=null;
+ try{d=JSON.parse(localStorage.getItem("facility_diag_v411_"+key(area,pos))||"null")}catch(e){}
+ let html='<div class="comparePhotos">';
+ html+=cur?'<div><small>今回（最新） '+esc413(cur.inspectionDate||"")+'</small><img src="'+urlFor(cur.blob)+'"></div>':'<div class="card"><b>今回写真</b><p>今回写真はまだありません。</p></div>';
+ html+=prev?'<div><small>前回 '+esc413(prev.inspectionDate||"")+'</small><img src="'+urlFor(prev.blob)+'"></div>':'<div class="card"><b>前回写真</b><p>前回写真を確認できません。</p></div>';
+ html+='</div>';
+ if(!d){
+  html+='<div class="card"><h2>⚪ 診断結果なし</h2><p>この撮影位置には、まだ保存済みの診断結果がありません。</p><button type="button" onclick="closeDirectDiagnosis();openDiagnosis411()" class="primary">📝 診断を入力する</button></div>';
+ }else{
+  const badge=d.change==="変化あり（悪化）"?"🔴 変化あり（悪化）":d.change==="変化あり（改善）"?"🔵 変化あり（改善）":d.change==="変化なし"?"🟢 変化なし":"⚪ 判定困難";
+  html+='<div class="card"><h2 style="text-align:center">'+badge+'</h2><table class="evalTable">'+
+   '<tr><th>状態</th><td>Lv.'+esc413(d.level||"－")+' / 5</td></tr>'+
+   '<tr><th>危険度</th><td>'+esc413(d.danger||"－")+' / 5</td></tr>'+
+   '<tr><th>優先順位</th><td><b>'+esc413(d.priority||"－")+'</b></td></tr>'+
+   '<tr><th>概算修繕費</th><td><span class="costBig">'+esc413(d.cost||"－")+'</span></td></tr>'+
+   '<tr><th>職員修繕</th><td>'+esc413(d.staff||"－")+'</td></tr>'+
+   '<tr><th>判定理由</th><td>'+esc413(d.reason||"未記載")+'</td></tr></table>'+
+   '<button type="button" onclick="closeDirectDiagnosis();openDiagnosis411()" class="secondary">✏️ 診断結果を編集する</button></div>';
+ }
+ body.innerHTML=html;
+}
+
+async function selectWideBeforeCamera(){
+ try{
+  if(facing!=="environment"||selectedVideoDeviceId||!navigator.mediaDevices?.enumerateDevices)return;
+  const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"&&d.label);
+  const rear=ds.filter(d=>/back|rear|environment|背面|後面/i.test(d.label));
+  const pool=rear.length?rear:ds;
+  const wide=pool.find(d=>/ultra[\s-]?wide|ultrawide|0[\.,]5|wide angle|広角|超広角/i.test(d.label));
+  if(wide?.deviceId)selectedVideoDeviceId=wide.deviceId;
+ }catch(e){}
+}
+
+async function maxViewSafe(){
+ cameraZoom=1;
+ try{
+  selectedVideoDeviceId="";await selectWideBeforeCamera();await camera();
+  if($("zoomValue"))$("zoomValue").textContent=selectedVideoDeviceId?"広角":"1.0×";
+  if($("status"))$("status").textContent=selectedVideoDeviceId?"✓ 利用可能な広角候補カメラを使用しています。":"現在ブラウザから利用できる最大画角です。";
+ }catch(e){if($("status"))$("status").textContent="最大画角への切替に失敗しました。現在のカメラを継続します。"}
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#maxViewBtn");if(b){e.preventDefault();maxViewSafe()}});
+</script>
+<div id="diagDirectModal" style="display:none;position:fixed;inset:0;z-index:99999;background:#f5f7fa;overflow:auto;padding:14px;box-sizing:border-box">
+ <div style="max-width:760px;margin:auto">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:#f5f7fa;padding:6px 0 10px;z-index:2">
+   <h2 id="diagDirectTitle" style="margin:0">📊 この位置の診断結果</h2>
+   <button type="button" onclick="closeDirectDiagnosis()" style="width:auto;padding:10px 14px">✕ 閉じる</button>
+  </div>
+  <div id="diagDirectBody"></div>
+ </div>
+</div>
+<script>let deferredInstallPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});document.addEventListener("click",async e=>{if(e.target&&e.target.id==="installAppBtn"){if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null}else{document.getElementById("installHelp").innerHTML="iPhone：Safariの共有 →『ホーム画面に追加』<br>Android：Chromeのメニュー →『アプリをインストール』"}}});if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));</script><script>
+// Ver.4.79 emergency-safe navigation: completely independent from IndexedDB and app initialization.
+(function(){
+ function safeShow449(id,fromBack){
+  var cur=document.querySelector('.screen.active')?.id||'welcome';if(!fromBack&&cur!==id){window.__kasaharaNavStack=window.__kasaharaNavStack||[];window.__kasaharaNavStack.push({screen:cur,area:'',pos:0,cameFromRepairPriority:false})}
+  document.querySelectorAll('.screen').forEach(function(el){el.classList.remove('active')});
+  var t=document.getElementById(id); if(t)t.classList.add('active');
+  var h=document.getElementById('homeBtn'); if(h)h.className='homeFloat'+(id!=='welcome'?' show':'');
+  var b=document.getElementById('backBtnV456'); if(b)b.className='backFloat'+(id!=='welcome'?' show':'');
+  try{window.scrollTo(0,0)}catch(e){}
+ }
+ window.safeOpenSetup449=function(){safeShow449('setup')};
+ window.safeOpenAreas449=function(){
+  var d=document.getElementById('inspectionDate');
+  var n1=document.getElementById('inspectorSelect1');
+  var n2=document.getElementById('inspectorSelect2');
+  if(!d||!d.value){alert('点検日を入力してください。');return false}
+  if(!n1||!n1.value){alert('点検者①を選択してください。');return false}
+  window.currentInspectionDate=d.value;
+  window.currentInspector=(n2&&n2.value)?n1.value+'・'+n2.value:n1.value;
+  var st=document.getElementById('inspectionSaveStatus');if(st)st.textContent='未保存';
+  try{localStorage.setItem('kasaharaInspector1',n1.value);localStorage.setItem('kasaharaInspector2',(n2&&n2.value)||'')}catch(e){}
+  safeShow449('areas');
+  return false;
+ };
+ // Capture phase, but only handle these two navigation buttons. No DB calls, no awaits.
+ document.addEventListener('click',function(e){
+  var w=e.target.closest&&e.target.closest('#welcomeStartBtn');
+  if(w){e.preventDefault();e.stopImmediatePropagation();window.safeOpenSetup449();return}
+  var st=e.target.closest&&e.target.closest('#startBtn');
+  if(st){e.preventDefault();e.stopImmediatePropagation();window.safeOpenAreas449();return}
+ },true);
+})();
+</script>
+<script>
+(function(){
+  function initReportCopy(){
+    var b=document.getElementById('copyReportInfoBtn');if(!b)return;
+    b.addEventListener('click',async function(){
+      var date=document.getElementById('inspectionDate')?.value||'（未入力）';
+      var a=document.getElementById('inspectorSelect1')?.value||'（未選択）';
+      var c=document.getElementById('inspectorSelect2')?.value||'';
+      var txt='庁舎点検記録（報告書転記用）\n点検日：'+date+'\n点検者：'+a+(c?'・'+c:'')+'\n点検結果・所見：［アプリ内の点検結果を確認して記入］\n※既存の報告書への自動連携ではありません。';
+      try{
+        if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);
+        else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();if(!document.execCommand('copy'))throw Error('copy');ta.remove();}
+        document.getElementById('reportInfoStatus').textContent='コピーしました。既存の点検報告書に貼り付けてください。';
+      }catch(e){document.getElementById('reportInfoStatus').textContent='コピーできませんでした。ブラウザーの権限をご確認ください。';}
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initReportCopy);else initReportCopy();
+})();
+</script>
+<div id="fbAuthGate" role="dialog" aria-modal="true" aria-labelledby="fbAuthTitle">
+<div class="fbPanel"><h2 id="fbAuthTitle">AI庁舎点検｜職員ログイン</h2>
+<p>Firebase認証テスト版です。登録済みアカウントでログインしてください。新規登録はこの画面からできません。</p>
+<form id="fbLoginForm"><label>メールアドレス<input id="fbEmail" type="email" autocomplete="username" required></label>
+<label>パスワード<input id="fbPassword" type="password" autocomplete="current-password" required></label>
+<button class="primary" type="submit" id="fbLoginBtn">ログイン</button></form>
+<p id="fbLoginError" class="fbError" role="alert"></p>
+<p>※現段階では端末内のデータ保存方式は変更していません。Firestoreへの点検記録・写真の同期は未実装です。</p></div></div>
+<div id="fbAuthBar"><span id="fbUserLabel"></span><button type="button" id="fbLogout">ログアウト</button></div><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+const firebaseConfig={apiKey:'AIzaSyCSUtzygruTbrVq8mIGTFbFUB5Wm7Zq0B8',authDomain:'ai-building-inspection3.firebaseapp.com',projectId:'ai-building-inspection3',storageBucket:'ai-building-inspection3.firebasestorage.app',messagingSenderId:'756689568186',appId:'1:756689568186:web:484f678637be99abdb5d83'};
+const gate=document.getElementById('fbAuthGate'),bar=document.getElementById('fbAuthBar'),err=document.getElementById('fbLoginError'),btn=document.getElementById('fbLoginBtn');
+try{
+ const app=initializeApp(firebaseConfig);const auth=getAuth(app);
+ onAuthStateChanged(auth,user=>{gate.hidden=!!user;bar.style.display=user?'block':'none';document.getElementById('fbUserLabel').textContent=user?.email||'';if(!user)document.getElementById('fbPassword').value='';},e=>{err.textContent='認証状態の確認に失敗しました: '+e.code});
+ document.getElementById('fbLoginForm').addEventListener('submit',async e=>{e.preventDefault();btn.disabled=true;err.textContent='';try{await signInWithEmailAndPassword(auth,document.getElementById('fbEmail').value.trim(),document.getElementById('fbPassword').value)}catch(ex){err.textContent=ex.code==='auth/invalid-credential'?'メールアドレスまたはパスワードを確認してください。':('ログインできません: '+ex.code)}finally{btn.disabled=false}});
+ document.getElementById('fbLogout').addEventListener('click',()=>signOut(auth));
+}catch(ex){err.textContent='Firebaseの初期化に失敗しました。ネットワークと設定をご確認ください。';}
+</script></body></html>
