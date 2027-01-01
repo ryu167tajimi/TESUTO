@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>AI庁舎点検 Ver.4.98</title>
+<title>AI庁舎点検 Ver.4.99</title>
 <style>
 *{box-sizing:border-box} body{margin:0;background:#f1f5f9;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 header{position:sticky;top:0;z-index:20;background:#0f172a;color:#fff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center}
@@ -98,7 +98,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.08);cur
 #fbAuthGate button{margin-top:10px}#fbAuthGate p{font-size:13px;line-height:1.5}#fbAuthGate .fbError{color:#b91c1c;min-height:22px}
 #fbAuthBar{display:none;position:fixed;right:10px;bottom:10px;z-index:1000;background:#fff;border:1px solid #cbd5e1;padding:6px 9px;border-radius:9px;font-size:12px;box-shadow:0 2px 8px #0002}#fbAuthBar button{width:auto;padding:5px 9px;font-size:12px;margin-left:6px}
 </style></head><body>
-<header><b>🚒 AI庁舎点検</b><span class="ver">Ver.4.98</span></header><button type="button" id="backBtnV456" class="backFloat" aria-label="1つ前に戻る">← 戻る</button><button type="button" id="homeBtn" class="homeFloat" aria-label="最初に戻る">🏠 最初に戻る</button><main>
+<header><b>🚒 AI庁舎点検</b><span class="ver">Ver.4.99</span></header><button type="button" id="backBtnV456" class="backFloat" aria-label="1つ前に戻る">← 戻る</button><button type="button" id="homeBtn" class="homeFloat" aria-label="最初に戻る">🏠 最初に戻る</button><main>
 
 <section id="welcome" class="screen active">
 <div class="card" style="min-height:70vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:14px">
@@ -1395,7 +1395,7 @@ try{
  const syncBtn=document.getElementById('fbSyncBtn'),syncStatus=document.getElementById('fbSyncStatus');
  const photoPanelBtn=document.getElementById('fbPhotoPanelBtn');
  const photoPanel=document.createElement('section');photoPanel.id='fbPhotoPanel';photoPanel.style.cssText='display:none;background:#fff;border:2px solid #356d98;border-radius:8px;padding:12px;margin:12px 0;color:#142b3d;max-width:720px';
- photoPanel.innerHTML='<h3 style="margin:0 0 8px">📷 写真共有（Ver.4.98 試験版）</h3><p>Firestore無料枠を利用する小容量写真の試験機能です。画像は縮小・再圧縮されます。写真の原本は端末内に残ります。</p><p style="color:#9b2c2c;font-weight:bold">⚠ 消防署内の写真をクラウドへ送信する前に、所属の情報管理規程・承認を確認してください。送信後は共通アカウントでアクセスできます。選択送信は1回10枚までです。未共有写真のまとめて送信は再開可能ですが、20MBの試験用基準で停止します。全件照合は50件ずつ行います。</p><label style="display:block;margin:10px 0"><input type="checkbox" id="fbPhotoConsent"> 管理上の承認を確認し、試験用写真の送信に同意します</label><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="fbPhotoSend">選択した写真を送信</button><button type="button" id="fbPhotoBatchSend">未共有写真をまとめて送信（再開可）</button><button type="button" id="fbPhotoReceivePreview">受信前確認（送信・保存しない）</button><button type="button" id="fbPhotoReceive">共有写真を受信</button><button type="button" id="fbPhotoClose">閉じる</button></div><p id="fbPhotoStatus" role="status" style="white-space:pre-wrap"></p><label style="display:block;margin:8px 0"><input type="checkbox" id="fbPhotoUnsharedOnly" checked> 未共有の写真だけ表示</label><button type="button" id="fbPhotoRefresh">共有状況を更新</button><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"><button type="button" id="fbPhotoSelectThree">同じ撮影位置の3日分を選択</button><button type="button" id="fbPhotoClear">選択解除</button><button type="button" id="fbPhotoPreview">送信前確認（送信しない）</button><button type="button" id="fbPhotoDiagnostic">端末間の同期診断（送信しない）</button><button type="button" id="fbFinalAudit">総合安全診断（送信しない）</button><button type="button" id="fbAuditDownload">診断結果を保存（写真なし）</button></div><p id="fbSelectedCount" role="status" style="font-size:13px"></p><p id="fbPhotoCounts" role="status"></p><p id="fbCloudUsage" role="status" style="font-size:13px;white-space:pre-wrap"></p><p id="fbSyncSafety" role="status" style="font-size:13px;white-space:pre-wrap;font-weight:bold"></p><p id="fbDiagnosticResult" role="status" style="font-size:13px;white-space:pre-wrap"></p><p id="fbFinalAuditResult" role="status" style="font-size:13px;white-space:pre-wrap"></p><p style="font-size:12px;color:#8a3b16">総合診断は読み取り専用です。写真原本・認証情報は診断結果に含めません。管理者承認、実際のFirestore使用量、同時更新の競合、3枚比較の正確性は別途検証が必要です。</p><p style="font-size:12px;color:#8a3b16">安全対策：照合が1000件を超える場合は新規送信を停止します。クラウド使用量の実測はFirebase管理画面で確認してください。</p><details style="margin:10px 0"><summary style="cursor:pointer;font-weight:bold">📷 最新・前回・最古の3枚比較テスト手順</summary><p>① 別端末で「共有写真を受信」します。② 写真共有を閉じ、通常の点検画面で同じ撮影位置を開きます。③ 最新・前回・最古の写真がそれぞれ正しい日付で表示されるか確認してください。</p><p>※ 同一撮影位置の異なる3日分の写真が必要です。試験用写真1枚だけでは3枚比較を検証できません。実際の庁舎写真を承認なく送信しないでください。</p></details><div id="fbPhotoSelect" style="max-height:260px;overflow:auto"></div>';
+ photoPanel.innerHTML='<h3 style="margin:0 0 8px">📷 写真共有（Ver.4.99 試験版）</h3><p>Firestore無料枠を利用する小容量写真の試験機能です。画像は縮小・再圧縮されます。写真の原本は端末内に残ります。</p><p style="color:#9b2c2c;font-weight:bold">⚠ 消防署内の写真をクラウドへ送信する前に、所属の情報管理規程・承認を確認してください。送信後は共通アカウントでアクセスできます。選択送信は1回10枚までです。未共有写真のまとめて送信は再開可能ですが、20MBの試験用基準で停止します。全件照合は50件ずつ行います。</p><label style="display:block;margin:10px 0"><input type="checkbox" id="fbPhotoConsent"> 管理上の承認を確認し、試験用写真の送信に同意します</label><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="fbPhotoSend">選択した写真を送信</button><button type="button" id="fbPhotoBatchSend">未共有写真をまとめて送信（再開可）</button><button type="button" id="fbPhotoReceivePreview">受信前確認（送信・保存しない）</button><button type="button" id="fbPhotoReceive">共有写真を受信</button><button type="button" id="fbCloudCompare">クラウド写真で3枚比較</button><button type="button" id="fbPhotoClose">閉じる</button></div><p id="fbPhotoStatus" role="status" style="white-space:pre-wrap"></p><label style="display:block;margin:8px 0"><input type="checkbox" id="fbPhotoUnsharedOnly" checked> 未共有の写真だけ表示</label><button type="button" id="fbPhotoRefresh">共有状況を更新</button><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"><button type="button" id="fbPhotoSelectThree">同じ撮影位置の3日分を選択</button><button type="button" id="fbPhotoClear">選択解除</button><button type="button" id="fbPhotoPreview">送信前確認（送信しない）</button><button type="button" id="fbPhotoDiagnostic">端末間の同期診断（送信しない）</button><button type="button" id="fbFinalAudit">総合安全診断（送信しない）</button><button type="button" id="fbAuditDownload">診断結果を保存（写真なし）</button></div><p id="fbSelectedCount" role="status" style="font-size:13px"></p><p id="fbPhotoCounts" role="status"></p><p id="fbCloudUsage" role="status" style="font-size:13px;white-space:pre-wrap"></p><p id="fbSyncSafety" role="status" style="font-size:13px;white-space:pre-wrap;font-weight:bold"></p><p id="fbDiagnosticResult" role="status" style="font-size:13px;white-space:pre-wrap"></p><p id="fbFinalAuditResult" role="status" style="font-size:13px;white-space:pre-wrap"></p><p style="font-size:12px;color:#8a3b16">総合診断は読み取り専用です。写真原本・認証情報は診断結果に含めません。管理者承認、実際のFirestore使用量、同時更新の競合、3枚比較の正確性は別途検証が必要です。</p><p style="font-size:12px;color:#8a3b16">安全対策：照合が1000件を超える場合は新規送信を停止します。クラウド使用量の実測はFirebase管理画面で確認してください。</p><details style="margin:10px 0"><summary style="cursor:pointer;font-weight:bold">📷 最新・前回・最古の3枚比較テスト手順</summary><p>① 別端末で「共有写真を受信」します。② 写真共有を閉じ、通常の点検画面で同じ撮影位置を開きます。③ 最新・前回・最古の写真がそれぞれ正しい日付で表示されるか確認してください。</p><p>※ 同一撮影位置の異なる3日分の写真が必要です。試験用写真1枚だけでは3枚比較を検証できません。実際の庁舎写真を承認なく送信しないでください。</p></details><div id="fbCloudCompareResult" style="display:none;margin:12px 0;padding:10px;border:1px solid #9aa9b8;border-radius:8px"></div><div id="fbPhotoSelect" style="max-height:260px;overflow:auto"></div>';
  bar.after(photoPanel);
  const photoStatus=photoPanel.querySelector('#fbPhotoStatus'),photoSelect=photoPanel.querySelector('#fbPhotoSelect');
  const photoCollection=collection(firestore,'inspections','shared','photos');
@@ -1534,8 +1534,8 @@ try{
    const localOnly=local.filter(r=>!ids.has(r.cloudPhotoId||photoId(r))).length;
    const bytes=snap.docs.reduce((a,d)=>a+(Number(d.data().compressedBytes)||0),0);
    const complete=snap.complete;
-   lastAuditReport={version:'4.98',checkedAt:new Date().toISOString(),localPhotoCount:local.length,localInspectionCount:inspectionRows.length,cloudPhotoCountInspected:snap.size,matchedPhotoCount:matched,cloudOnlyCount:remoteOnly,localOnlyCount:localOnly,compressedPhotoBytesApprox:bytes,cloudListComplete:complete,checks:{photoSyncReadOnly:'PASS',cloudListComplete:complete?'PASS':'NOT_VERIFIED',cloudCapacity:'NOT_VERIFIED',concurrentEdits:'NOT_VERIFIED',threePhotoCompareRemote:'NOT_VERIFIED',administrativeApproval:'NOT_VERIFIED'},note:'写真・個人情報・認証情報を含まない診断概要。運用承認を意味しません。'};
-   out.textContent='【Ver.4.98 総合安全診断・読み取りのみ】\n端末の点検記録：'+inspectionRows.length+'件\n端末写真：'+local.length+'枚／クラウド照合：'+snap.size+'枚\n一致：'+matched+'枚／クラウドのみ：'+remoteOnly+'枚／端末のみ：'+localOnly+'枚\n圧縮写真容量の概算：'+(bytes/1024/1024).toFixed(2)+'MB\n照合：'+(complete?'全件照合完了':'照合上限到達のため不完全・送信停止推奨')+'\n【未検証】実際の無料枠残量／複数端末同時更新／クラウド由来の3枚比較／所属承認\nこの操作ではデータを送受信・削除しません。';
+   lastAuditReport={version:'4.99',checkedAt:new Date().toISOString(),localPhotoCount:local.length,localInspectionCount:inspectionRows.length,cloudPhotoCountInspected:snap.size,matchedPhotoCount:matched,cloudOnlyCount:remoteOnly,localOnlyCount:localOnly,compressedPhotoBytesApprox:bytes,cloudListComplete:complete,checks:{photoSyncReadOnly:'PASS',cloudListComplete:complete?'PASS':'NOT_VERIFIED',cloudCapacity:'NOT_VERIFIED',concurrentEdits:'NOT_VERIFIED',threePhotoCompareRemote:'NOT_VERIFIED',administrativeApproval:'NOT_VERIFIED'},note:'写真・個人情報・認証情報を含まない診断概要。運用承認を意味しません。'};
+   out.textContent='【Ver.4.99 総合安全診断・読み取りのみ】\n端末の点検記録：'+inspectionRows.length+'件\n端末写真：'+local.length+'枚／クラウド照合：'+snap.size+'枚\n一致：'+matched+'枚／クラウドのみ：'+remoteOnly+'枚／端末のみ：'+localOnly+'枚\n圧縮写真容量の概算：'+(bytes/1024/1024).toFixed(2)+'MB\n照合：'+(complete?'全件照合完了':'照合上限到達のため不完全・送信停止推奨')+'\n【未検証】実際の無料枠残量／複数端末同時更新／クラウド由来の3枚比較／所属承認\nこの操作ではデータを送受信・削除しません。';
   }catch(e){lastAuditReport=null;out.textContent='診断失敗：'+(e.code||e.message)+'。データは変更していません。'}
   finally{database?.close();button.disabled=false}
  });
@@ -1600,6 +1600,55 @@ try{
  
  photoPanel.querySelector('#fbPhotoSend').addEventListener('click',async()=>{if(!authorized()){photoStatus.textContent='ログインが必要です';return}if(!photoPanel.querySelector('#fbPhotoConsent').checked){photoStatus.textContent='送信には管理上の承認確認が必要です';return}const allSelected=[...photoSelect.querySelectorAll('input[type=checkbox]:checked')];if(allSelected.length>10){photoStatus.textContent='1回の送信は10枚までです。選択を減らしてください';return}const selected=allSelected;if(!selected.length){photoStatus.textContent='送信する写真を選択してください';return}if(!cloudListComplete){photoStatus.textContent='安全停止：クラウド写真が1000件以上、または照合が不完全です。送信せず管理者に確認してください。';return}if(cloudApproxBytes>20*1024*1024){photoStatus.textContent='安全停止：照合できた画像データが20MBを超えています。無料枠の使用状況を確認してください。';return}if(!window.confirm('試験用写真 '+selected.length+'枚をクラウドに送信します。消防署内の写真を含まないことと、所属の承認を確認しましたか？'))return;const button=photoPanel.querySelector('#fbPhotoSend');button.disabled=true;try{const database=await openPhotoDB(),rows=await idbAll(database,'history');database.close();let count=0;for(const box of selected){const row=rows.find(r=>String(r.id)===box.dataset.localId);if(!row?.blob)continue;if(!row.location){throw Error('撮影位置がない写真は送信できません')}if(!/^\d{4}-\d{2}-\d{2}$/.test(String(row.inspectionDate||''))){throw Error('点検日が不正な写真は送信できません')}const id=photoId(row),ref=doc(photoCollection,id);if((await getDoc(ref)).exists()){cachedCloudPhotoIds.add(id);continue}const compressed=await resizePhoto(row.blob);const projected=cloudApproxBytes+Math.ceil(compressed.size*4/3);if(projected>20*1024*1024)throw Error('試験用20MB基準に達するため送信を停止しました');const base64=await toBase64(compressed);const payload={id,location:String(row.location||''),inspectionDate:String(row.inspectionDate||''),capturedAt:String(row.capturedAt||''),inspector:String(row.inspector||''),originalBytes:row.blob.size,compressedBytes:compressed.size,imageBase64:base64,format:'jpeg',version:1};const created=await runTransaction(firestore,async tx=>{const existing=await tx.get(ref);if(existing.exists())return false;tx.set(ref,payload);return true});if(!created){cachedCloudPhotoIds.add(id);continue}count++;cloudApproxBytes=projected;cachedCloudPhotoIds.add(id);photoStatus.textContent='送信中：'+count+'枚'}renderPhotoChoices();photoStatus.textContent='送信完了：新規 '+count+'枚（選択 '+selected.length+'枚）。重複は送信していません。原本は端末に残っています。';try{await refreshPhotoChoices()}catch(refreshError){cloudListComplete=false;photoPanel.querySelector('#fbSyncSafety').textContent='安全停止：再照合が必要です。';photoStatus.textContent+=' 共有状況の再取得に失敗しました。更新ボタンを押してください。'}}catch(e){photoStatus.textContent='送信停止：'+(e.code||e.message)}finally{button.disabled=false}});
  // 4.92: 受信前の読み取り専用確認。写真を端末へ保存・クラウドへ送信しない。
+
+ // Ver.4.99: read-only cloud three-date comparison, without importing photos.
+ // The latest and previous are selected by inspection date, the oldest by earliest date.
+ photoPanel.querySelector('#fbCloudCompare').addEventListener('click',async()=>{
+  const button=photoPanel.querySelector('#fbCloudCompare');
+  const out=photoPanel.querySelector('#fbCloudCompareResult');
+  if(!authorized()){photoStatus.textContent='ログインが必要です';return}
+  button.disabled=true;out.style.display='block';out.textContent='クラウドの写真を照合しています…';
+  try{
+   const snap=await getAllCloudPhotos();
+   if(!snap.complete)throw Error('全件照合が完了していません。');
+   const byLocation=new Map();
+   for(const d of snap.docs){
+    const r=d.data(),loc=String(r.location||''),date=String(r.inspectionDate||'');
+    if(!loc||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!r.imageBase64||!/^[-_A-Za-z0-9+/=]+$/.test(r.imageBase64))continue;
+    if(!byLocation.has(loc))byLocation.set(loc,new Map());
+    const dates=byLocation.get(loc);
+    if(!dates.has(date))dates.set(date,r);
+   }
+   const eligible=[...byLocation].filter(([_,dates])=>dates.size>=3).sort((a,b)=>a[0].localeCompare(b[0],'ja'));
+   if(!eligible.length){out.textContent='クラウドに異なる3日分の写真がある撮影位置は見つかりませんでした。';return}
+   out.replaceChildren();
+   const title=document.createElement('h4');title.textContent='クラウド写真の3枚比較（読み取り専用）';out.append(title);
+   const hint=document.createElement('p');hint.textContent='端末への受信・保存・削除は行いません。画像はクラウド保存用に縮小されています。';out.append(hint);
+   const label=document.createElement('label');label.textContent='撮影位置を選択：';
+   const select=document.createElement('select');select.style.cssText='width:100%;max-width:420px;padding:10px;margin:6px 0 12px';
+   for(const [loc] of eligible){const o=document.createElement('option');o.value=loc;o.textContent=loc;select.append(o)}
+   if(eligible.some(([loc])=>loc==='2F-01'))select.value='2F-01';
+   label.append(select);out.append(label);
+   const gallery=document.createElement('div');gallery.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px';out.append(gallery);
+   function render(){
+    gallery.replaceChildren();
+    const dates=[...byLocation.get(select.value).keys()].sort();
+    const chosen=[dates.at(-1),dates.at(-2),dates[0]];
+    for(const [i,date] of chosen.entries()){
+     const r=byLocation.get(select.value).get(date),card=document.createElement('div');
+     card.style.cssText='padding:8px;border:1px solid #cbd5e1;border-radius:8px';
+     const caption=document.createElement('div');caption.textContent=['最新','前回','最古'][i]+'：'+date;caption.style.cssText='font-weight:bold;margin-bottom:6px';
+     const img=document.createElement('img');img.alt=select.value+' '+date;img.loading='lazy';img.style.cssText='display:block;width:100%;height:auto;max-height:350px;object-fit:contain';
+     img.src='data:image/jpeg;base64,'+r.imageBase64;
+     card.append(caption,img);gallery.append(card);
+    }
+   }
+   select.addEventListener('change',render);render();
+   photoStatus.textContent='クラウドから直接、3日分の比較写真を表示しています。端末の写真は変更していません。';
+  }catch(e){out.textContent='クラウド3枚比較を表示できません：'+(e.code||e.message)}
+  finally{button.disabled=false}
+ });
+
  photoPanel.querySelector('#fbPhotoReceivePreview').addEventListener('click',async()=>{
   if(!authorized()){photoStatus.textContent='ログインが必要です';return}
   const button=photoPanel.querySelector('#fbPhotoReceivePreview');button.disabled=true;
